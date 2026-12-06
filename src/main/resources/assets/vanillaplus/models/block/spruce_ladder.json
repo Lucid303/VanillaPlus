@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "vanillaplus:block/spruce_ladder",
+    "texture": "vanillaplus:block/spruce_ladder"
+  }
+}

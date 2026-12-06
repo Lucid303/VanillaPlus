@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vanillaplus:block/warped_ladder"
+    },
+    "facing=east": {
+      "model": "vanillaplus:block/warped_ladder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vanillaplus:block/warped_ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vanillaplus:block/warped_ladder",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "vanillaplus:block/jungle_ladder",
+    "texture": "vanillaplus:block/jungle_ladder"
+  }
+}

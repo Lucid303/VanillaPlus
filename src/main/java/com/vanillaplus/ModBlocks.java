@@ -23,7 +23,7 @@ public class ModBlocks {
     static {
         for (String wood : WOODS) {
             LADDERS.put(wood, BLOCKS.registerBlock(wood + "_ladder", LadderBlock::new,
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER)));
+                    () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER)));
         }
     }
 }

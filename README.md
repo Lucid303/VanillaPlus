@@ -28,5 +28,15 @@ loot table, tag, lang entry and `Generated*.java` file. So you never upload the 
   doors and trapdoors in gold and netherite (redstone-operated like iron). Crafting + stonecutter recipes included.
 - Slabs and stairs for dirt, coarse dirt, rooted dirt, soul sand, soul soil, sand, red sand, gravel, snow, moss,
   mycelium, podzol, crimson and warped nylium (vanilla textures)
-- Bookshelves for every wood except oak (count as enchanting-table power, drop 3 books without Silk Touch)
+- Bookshelves, barrels and jukeboxes for every wood except oak (bookshelves count as enchanting-table power and drop 3 books
+  without Silk Touch; barrels and jukeboxes work like the vanilla ones)
 - Right-click fully grown crops to harvest + auto-replant; punching an entity with a torch sets it on fire
+- Glass family for clear, tinted and all 16 stained glass types: framed, cut, vertically cut, horizontally cut,
+  plus vertical and horizontal glass trapdoors (108 blocks)
+- Wither bones (dropped by wither skeletons), withered bone meal (right-click a small flower to make a wither rose),
+  wither bone block, and the Elytra Chestplate (netherite-level armor that also glides; recipe from the wishlist)
+- Small tweaks: dropped cactus items survive cactus blocks, villagers follow emeralds, armored legs + feet block sweet berry damage
+- Cut iron now rusts (exposed, weathered, rusted) in rain/snow with open sky or next to water. Honeycomb waxes it,
+  an axe removes wax or scrapes off a layer of rust. (Vanilla iron blocks can't rust without a mixin, so this covers the cut iron family.)
+- Stackable layer blocks (1-8 layers, place more on top to stack) for dirt, coarse dirt, path, rooted dirt, soul sand, soul soil,
+  sand, red sand and gravel. 1 block = 8 layers in the crafting grid, and back.

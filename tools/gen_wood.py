@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-wood bookshelves (all woods except oak). Planks texture is taken from vanilla; only the shelf side is drawn.
+"""Per-wood bookshelves, barrels and jukeboxes (all woods except oak). Planks texture is taken from vanilla; only the shelf side is drawn.
 Run:  python3 tools/gen_wood.py   (after the other generators)"""
 from common import *
 
@@ -31,6 +31,54 @@ def side_tex(base, r):
         im.putpixel((x, 2), shade(base, .8)); im.putpixel((x, 13), shade(base, .8))
     return im
 
+
+def planks(base, r, horiz=False):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16): im.putpixel((x, y), shade(base, r.choice((.92, 1.0, 1.0, 1.08))))
+    for k in (3, 7, 11, 15):
+        for t in range(16): im.putpixel((t, k) if horiz else (k, t), shade(base, .75))
+    return im
+
+BAND, BAND_L, BAND_D = (0x5c, 0x5c, 0x62, 255), (0x86, 0x86, 0x90, 255), (0x3c, 0x3c, 0x42, 255)
+
+def barrel_side(base, r):
+    im = planks(base, r)
+    for y in (1, 2, 13, 14):
+        for x in range(16): im.putpixel((x, y), BAND_L if y in (1, 13) else BAND)
+    return im
+
+def barrel_top(base, r):
+    im = planks(base, r, horiz=True)
+    for i in range(16):
+        for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, BAND)
+        for p in ((i, 1), (i, 14), (1, i), (14, i)): im.putpixel(p, BAND_L)
+    return im
+
+def barrel_top_open(base, r):
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            im.putpixel((x, y), BAND if edge == 0 else shade(base, .95) if edge < 3 else shade(base, r.choice((.28, .32, .36))))
+    return im
+
+def jukebox_side(base, r):
+    im = planks(base, r)
+    for y in range(3, 13):
+        for x in range(3, 13): im.putpixel((x, y), shade(base, .62))
+    for (x, y) in ((5, 5), (10, 5), (5, 10), (10, 10)):
+        for dx in (0, 1):
+            for dy in (0, 1): im.putpixel((x + dx, y + dy), shade(base, .3))
+    return im
+
+def jukebox_top(base, r):
+    im = planks(base, r, horiz=True)
+    for y in range(5, 11):
+        for x in range(5, 11): im.putpixel((x, y), shade(base, .3))
+    for p in ((7, 7), (8, 7), (7, 8), (8, 8)): im.putpixel(p, (0x7a, 0xe0, 0xe8, 255))
+    return im
+
 lang, java, tags_axe, tags_power = {}, [], [], []
 for wood, (name, base) in WOODS.items():
     i = f"{wood}_bookshelf"; r = rnd(i)
@@ -52,6 +100,38 @@ for wood, (name, base) in WOODS.items():
     tags_axe.append(N(i)); tags_power.append(N(i))
     java.append(f'        add("{i}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BOOKSHELF));')
 
+    # ---- barrel ----
+    b = f"{wood}_barrel"; rb = rnd(b)
+    for suffix, img in (("side", barrel_side(base, rb)), ("top", barrel_top(base, rb)), ("bottom", barrel_top(base, rb)), ("top_open", barrel_top_open(base, rb))):
+        img.save(f"{ASSETS}/textures/block/{b}_{suffix}.png")
+    tx = {"particle": f"{MOD}:block/{b}_side", "bottom": f"{MOD}:block/{b}_bottom", "side": f"{MOD}:block/{b}_side"}
+    wj(f"{ASSETS}/models/block/{b}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": dict(tx, top=f"{MOD}:block/{b}_top")})
+    wj(f"{ASSETS}/models/block/{b}_open.json", {"parent": "minecraft:block/cube_bottom_top", "textures": dict(tx, top=f"{MOD}:block/{b}_top_open")})
+    rot = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "east": {"x": 90, "y": 90}, "south": {"x": 90, "y": 180}, "west": {"x": 90, "y": 270}}
+    v = {}
+    for facing, r_ in rot.items():
+        v[f"facing={facing},open=false"] = dict({"model": f"{MOD}:block/{b}"}, **r_)
+        v[f"facing={facing},open=true"] = dict({"model": f"{MOD}:block/{b}_open"}, **r_)
+    wj(f"{ASSETS}/blockstates/{b}.json", {"variants": v})
+    item_def(b, f"{MOD}:block/{b}"); loot_self(b); lang[f"block.{MOD}.{b}"] = f"{name} Barrel"; tags_axe.append(N(b))
+    R(f"{b}_crafting", {"type": "minecraft:crafting_shaped", "category": "misc",
+                        "key": {"P": f"minecraft:{wood}_planks", "S": f"minecraft:{wood}_slab"},
+                        "pattern": ["PSP", "P P", "PSP"], "result": {"id": N(b), "count": 1}})
+    java.append(f'        BARRELS.add(add("{b}", BarrelBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL)));')
+
+    # ---- jukebox ----
+    j = f"{wood}_jukebox"; rj = rnd(j)
+    jukebox_side(base, rj).save(f"{ASSETS}/textures/block/{j}_side.png")
+    jukebox_top(base, rj).save(f"{ASSETS}/textures/block/{j}_top.png")
+    wj(f"{ASSETS}/models/block/{j}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+        "particle": f"{MOD}:block/{j}_side", "bottom": f"{MOD}:block/{j}_side", "side": f"{MOD}:block/{j}_side", "top": f"{MOD}:block/{j}_top"}})
+    wj(f"{ASSETS}/blockstates/{j}.json", {"variants": {"": {"model": f"{MOD}:block/{j}"}}})
+    item_def(j, f"{MOD}:block/{j}"); loot_self(j); lang[f"block.{MOD}.{j}"] = f"{name} Jukebox"; tags_axe.append(N(j))
+    R(f"{j}_crafting", {"type": "minecraft:crafting_shaped", "category": "misc",
+                        "key": {"P": f"minecraft:{wood}_planks", "D": "minecraft:diamond"},
+                        "pattern": ["PPP", "PDP", "PPP"], "result": {"id": N(j), "count": 1}})
+    java.append(f'        JUKEBOXES.add(add("{j}", JukeboxBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.JUKEBOX)));')
+
 merge_tag(f"{MC}/tags/block/mineable/axe.json", tags_axe)
 merge_tag(f"{MC}/tags/block/enchantment_power_provider.json", tags_power)
 merge_lang(lang)
@@ -65,13 +145,18 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 public final class GeneratedWood {{
     public static final List<DeferredBlock<Block>> ALL = new ArrayList<>();
+    /** Barrels and jukeboxes need adding to vanilla block entity types (see VanillaPlus). */
+    public static final List<DeferredBlock<Block>> BARRELS = new ArrayList<>();
+    public static final List<DeferredBlock<Block>> JUKEBOXES = new ArrayList<>();
 
     private GeneratedWood() {{}}
 
@@ -91,4 +176,4 @@ public final class GeneratedWood {{
     }}
 }}
 """)
-print("wood bookshelves:", len(WOODS))
+print("wood bookshelves/barrels/jukeboxes:", len(WOODS) * 3)

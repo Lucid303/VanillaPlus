@@ -1,10 +1,14 @@
 package com.vanillaplus;
 
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 @Mod(VanillaPlus.MODID)
 public class VanillaPlus {
@@ -15,10 +19,20 @@ public class VanillaPlus {
         GeneratedMetal.init();
         GeneratedNatural.init();
         GeneratedWood.init();
+        GeneratedGlass.init();
+        GeneratedRust.init();
+        GeneratedLayers.init();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::addBlockEntityBlocks);
         NeoForge.EVENT_BUS.register(new GameplayEvents());
+    }
+
+    /** Our barrels and jukeboxes reuse the vanilla block entities, so they must be added as valid blocks. */
+    private void addBlockEntityBlocks(BlockEntityTypeAddBlocksEvent event) {
+        event.modify(BlockEntityType.BARREL, GeneratedWood.BARRELS.stream().map(DeferredBlock::get).toArray(Block[]::new));
+        event.modify(BlockEntityType.JUKEBOX, GeneratedWood.JUKEBOXES.stream().map(DeferredBlock::get).toArray(Block[]::new));
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -30,12 +44,21 @@ public class VanillaPlus {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             GeneratedBlocks.ALL.forEach(event::accept);
             GeneratedMetal.ALL_BUILDING.forEach(event::accept);
+            GeneratedGlass.ALL.forEach(event::accept);
+            GeneratedRust.ALL.forEach(event::accept);
+            event.accept(ModBlocks.WITHER_BONE_BLOCK);
+        }
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(ModItems.ELYTRA_CHESTPLATE);
         }
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             GeneratedNatural.ALL.forEach(event::accept);
+            GeneratedLayers.ALL.forEach(event::accept);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModItems.RAVAGER_TUSK);
+            event.accept(ModItems.WITHER_BONE);
+            event.accept(ModItems.WITHERED_BONE_MEAL);
         }
     }
 }

@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Hand-registered items/blocks: wither bone, withered bone meal, wither bone block, elytra chestplate.
+(The Java side lives in ModItems.java / ModBlocks.java / WitheredBoneMealItem.java.)
+Run:  python3 tools/gen_items.py   (after the other generators)"""
+from common import *
+
+lang = {}
+TEX_I = f"{ASSETS}/textures/item"; TEX_B = f"{ASSETS}/textures/block"
+os.makedirs(TEX_I, exist_ok=True); os.makedirs(TEX_B, exist_ok=True)
+
+def h(s, a=255): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (a,)
+def flat_item(i, name):
+    wj(f"{ASSETS}/models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{i}"}})
+    item_def(i, f"{MOD}:item/{i}"); lang[f"item.{MOD}.{i}"] = name
+
+# ---------- wither bone (dark bone, diagonal) ----------
+r = rnd("wither_bone"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+OUT, BASE, LIGHT, DARK = h("17171b"), h("3d3d45"), h("5a5a66"), h("2a2a31")
+cells = {}
+for k in range(10):
+    x, y = 3 + k, 12 - k
+    cells[(x, y)] = BASE; cells[(x+1, y)] = LIGHT if k % 3 else BASE; cells[(x, y+1)] = DARK
+for (cx, cy) in ((2, 12), (3, 13), (2, 13), (12, 2), (13, 3), (13, 2), (4, 13), (1, 13), (11, 1), (14, 2)):
+    cells.setdefault((cx, cy), LIGHT if r.random() < .5 else BASE)
+for p, c in cells.items():
+    if 0 <= p[0] < 16 and 0 <= p[1] < 16: im.putpixel(p, c)
+for p in list(cells):
+    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        q = (p[0]+d[0], p[1]+d[1])
+        if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in cells: im.putpixel(q, OUT)
+im.save(f"{TEX_I}/wither_bone.png"); flat_item("wither_bone", "Wither Bone")
+
+# ---------- withered bone meal (pile of dark powder) ----------
+r = rnd("withered_bone_meal"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+for y in range(16):
+    for x in range(16):
+        d = ((x-7.5)/5.5)**2 + ((y-9)/4.2)**2
+        if d < 1 + r.uniform(-.25, .25):
+            im.putpixel((x, y), r.choice((DARK, BASE, BASE, LIGHT)))
+solid = [(x, y) for x in range(16) for y in range(16) if im.getpixel((x, y))[3]]
+for (x, y) in solid:
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        q = (x+dx, y+dy)
+        if 0 <= q[0] < 16 and 0 <= q[1] < 16 and im.getpixel(q)[3] == 0: im.putpixel(q, OUT)
+im.save(f"{TEX_I}/withered_bone_meal.png"); flat_item("withered_bone_meal", "Withered Bone Meal")
+
+# ---------- wither bone block ----------
+r = rnd("wither_bone_block"); side = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        c = r.choice((DARK, BASE, BASE, BASE, LIGHT))
+        if x in (3, 4, 11, 12): c = r.choice((LIGHT, LIGHT, BASE))
+        if x in (7, 8): c = r.choice((DARK, DARK, OUT))
+        side.putpixel((x, y), c)
+side.save(f"{TEX_B}/wither_bone_block.png")
+top = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        d = max(abs(x-7.5), abs(y-7.5))
+        c = LIGHT if d > 6.5 else (DARK if d > 5.5 else (BASE if d > 3.5 else r.choice((DARK, BASE, BASE))))
+        top.putpixel((x, y), c)
+top.save(f"{TEX_B}/wither_bone_block_top.png")
+mref = f"{MOD}:block/wither_bone_block"
+wj(f"{ASSETS}/models/block/wither_bone_block.json", {"parent": "minecraft:block/cube_column", "textures": {"end": mref + "_top", "side": mref}})
+wj(f"{ASSETS}/blockstates/wither_bone_block.json", {"variants": {"axis=y": {"model": mref}, "axis=z": {"model": mref, "x": 90}, "axis=x": {"model": mref, "x": 90, "y": 90}}})
+item_def("wither_bone_block", mref); loot_self("wither_bone_block"); lang[f"block.{MOD}.wither_bone_block"] = "Wither Bone Block"
+merge_tag(f"{MC}/tags/block/mineable/pickaxe.json", [N("wither_bone_block")])
+
+# ---------- elytra chestplate (item sprite + equipment asset) ----------
+im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+ARM, ARM_L, ARM_D = h("56525d"), h("7a7585"), h("38353f")
+WING, WING_L, WING_D = h("6b5b84"), h("8d7aa8"), h("463a5a")
+for y in range(4, 15):                       # body
+    for x in range(4, 12):
+        im.putpixel((x, y), ARM_L if (x == 4 or y == 4) else ARM_D if (x == 11 or y == 14) else ARM)
+for p in ((3, 3), (4, 3), (11, 3), (12, 3), (3, 4), (12, 4)): im.putpixel(p, ARM_L)
+for y in range(3, 6):                        # neck hole
+    for x in (6, 7, 8, 9): im.putpixel((x, y), (0, 0, 0, 0))
+for y in range(5, 14):                       # wings
+    reach = 4 - abs(y - 7) // 2
+    for k in range(1, max(2, reach)):
+        for x in (4 - k - 0, 11 + k):
+            if 0 <= x < 16: im.putpixel((x, y), WING_L if y < 8 else WING if (x + y) % 2 else WING_D)
+im.save(f"{TEX_I}/elytra_chestplate.png"); flat_item("elytra_chestplate", "Elytra Chestplate")
+wj(f"{ASSETS}/equipment/elytra_chestplate.json", {"layers": {
+    "humanoid": [{"texture": "minecraft:netherite"}],
+    "wings": [{"texture": "minecraft:elytra", "use_player_texture": True}]}})
+
+# ---------- recipes ----------
+R("wither_bone_to_meal", {"type": "minecraft:crafting_shapeless", "category": "misc",
+    "ingredients": [N("wither_bone")], "result": {"id": N("withered_bone_meal"), "count": 3}})
+R("wither_bone_block_crafting", {"type": "minecraft:crafting_shaped", "category": "building",
+    "key": {"M": N("withered_bone_meal")}, "pattern": ["MMM", "MMM", "MMM"], "result": {"id": N("wither_bone_block"), "count": 1}})
+R("withered_bone_meal_from_block", {"type": "minecraft:crafting_shapeless", "category": "misc",
+    "ingredients": [N("wither_bone_block")], "result": {"id": N("withered_bone_meal"), "count": 9}})
+R("elytra_chestplate_crafting", {"type": "minecraft:crafting_shaped", "category": "equipment",
+    "key": {"P": "minecraft:phantom_membrane", "C": "#minecraft:chest_armor", "E": "minecraft:elytra",
+            "S": "minecraft:echo_shard", "N": "minecraft:nether_star"},
+    "pattern": ["PCP", "PEP", "SNS"], "result": {"id": N("elytra_chestplate"), "count": 1}})
+
+# ---------- wither skeletons drop wither bones ----------
+LOOT = {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+        "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}
+def up_to(n): return {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": n}}
+wj(f"{MC}/loot_table/entities/wither_skeleton.json", {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:coal", "modifier": [up_to(1), LOOT]}]},
+    {"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:bone", "modifier": [up_to(2), LOOT]}]},
+    {"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": N("wither_bone"), "modifier": [up_to(2), LOOT]}]},
+    {"rolls": 1, "bonus_rolls": 0.0,
+     "condition": {"type": "minecraft:all_of", "terms": [
+         {"type": "minecraft:killed_by_player"},
+         {"type": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.025, "enchanted_chance": {"type": "minecraft:linear", "base": 0.035, "per_level_above_first": 0.01}}]},
+     "entries": [{"type": "minecraft:item", "name": "minecraft:wither_skeleton_skull"}]}]})
+
+merge_lang(lang)
+print("items: wither bone, withered bone meal, wither bone block, elytra chestplate")

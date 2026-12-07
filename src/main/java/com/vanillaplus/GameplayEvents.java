@@ -5,6 +5,13 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -16,15 +23,24 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /** Small gameplay tweaks from the wishlist that don't need new blocks or items. */
 public class GameplayEvents {
 
-    /** Punching an entity while holding a torch sets it on fire. */
+    /** Punching an entity while holding a torch sets it on fire. Armored legs and feet block sweet berry bush damage. */
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypes.SWEET_BERRY_BUSH)) {
+            LivingEntity victim = event.getEntity();
+            if (isSturdy(victim.getItemBySlot(EquipmentSlot.LEGS)) && isSturdy(victim.getItemBySlot(EquipmentSlot.FEET))) {
+                event.setCanceled(true);
+                return;
+            }
+        }
         if (event.getSource().getDirectEntity() instanceof Player player && event.getEntity() != player) {
             ItemStack held = player.getMainHandItem();
             if (held.is(Items.TORCH) || held.is(Items.SOUL_TORCH)) {
@@ -42,6 +58,7 @@ public class GameplayEvents {
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
+        if (handleRust(event, level, pos, state, player)) return;
         if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return;
         if (level instanceof ServerLevel serverLevel) {
             List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, null, player, player.getMainHandItem());
@@ -53,5 +70,61 @@ public class GameplayEvents {
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
+    }
+
+    private static boolean isSturdy(ItemStack stack) {
+        return !stack.isEmpty() && !stack.is(Items.LEATHER_LEGGINGS) && !stack.is(Items.LEATHER_BOOTS);
+    }
+
+    /** Dropped cactus items are no longer destroyed by cactus blocks. */
+    @SubscribeEvent
+    public void onInvulnerabilityCheck(EntityInvulnerabilityCheckEvent event) {
+        if (event.getEntity() instanceof ItemEntity itemEntity && itemEntity.getItem().is(Items.CACTUS)
+                && event.getSource().is(DamageTypes.CACTUS)) {
+            event.setInvulnerable(true);
+        }
+    }
+
+    /** Villagers follow players holding an emerald or emerald block. */
+    @SubscribeEvent
+    public void onEntityJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof Villager villager) {
+            villager.goalSelector.addGoal(5, new TemptGoal(villager, 0.6D,
+                    stack -> stack.is(Items.EMERALD) || stack.is(Items.EMERALD_BLOCK), false));
+        }
+    }
+
+    /** Honeycomb waxes rusting iron; an axe removes wax or scrapes off one layer of rust. */
+    private boolean handleRust(PlayerInteractEvent.RightClickBlock event, Level level, BlockPos pos, BlockState state, Player player) {
+        ItemStack held = player.getMainHandItem();
+        Block block = state.getBlock();
+        boolean waxing = held.is(Items.HONEYCOMB);
+        Block target = null;
+        int soundEvent = 0;
+        if (waxing) {
+            target = GeneratedRust.waxed(block);
+        } else if (held.is(ItemTags.AXES)) {
+            target = GeneratedRust.unwaxed(block);
+            soundEvent = 3004;
+            if (target == null) {
+                target = GeneratedRust.previous(block);
+                soundEvent = 3005;
+            }
+        }
+        if (target == null) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.setBlock(pos, target.withPropertiesOf(state), Block.UPDATE_ALL);
+            if (waxing) {
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                serverLevel.levelEvent(3003, pos, 0);
+            } else {
+                held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                serverLevel.levelEvent(soundEvent, pos, 0);
+            }
+        }
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        return true;
     }
 }

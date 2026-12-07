@@ -16,7 +16,7 @@ JAVA = "src/main/java/com/vanillaplus/GeneratedMetal.java"
 
 # name, display, base colour, vanilla block / ingot, Java block constant, BlockSetType, tool tier tag, families
 METALS = {
-    "iron":      dict(n="Iron",      base="c4c4c4", block="minecraft:iron_block",      ingot="minecraft:iron_ingot",      jb="IRON_BLOCK",      st="IRON", tier="needs_stone_tool",   fam=("ladder", "cut")),
+    "iron":      dict(n="Iron",      base="c4c4c4", block="minecraft:iron_block",      ingot="minecraft:iron_ingot",      jb="IRON_BLOCK",      st="IRON", tier="needs_stone_tool",   fam=("ladder",)),  # cut iron lives in gen_rust.py (it rusts)
     "copper":    dict(n="Copper",    base="c0704f", block="minecraft:copper_block",    ingot="minecraft:copper_ingot",    jb="COPPER_BLOCK",    st="COPPER", tier=None,               fam=("ladder",)),
     "gold":      dict(n="Gold",      base="eab93a", block="minecraft:gold_block",      ingot="minecraft:gold_ingot",      jb="GOLD_BLOCK",      st="GOLD", tier="needs_iron_tool",    fam=("ladder", "cut", "door", "trapdoor")),
     "netherite": dict(n="Netherite", base="4d474e", block="minecraft:netherite_block", ingot="minecraft:netherite_ingot", jb="NETHERITE_BLOCK", st="IRON", tier="needs_diamond_tool", fam=("ladder", "cut", "door", "trapdoor")),

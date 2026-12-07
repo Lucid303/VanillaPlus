@@ -6,6 +6,7 @@ import java.util.Map;
 
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -19,6 +20,10 @@ public class ModBlocks {
             "cherry", "pale_oak", "bamboo", "crimson", "warped");
 
     public static final Map<String, DeferredBlock<LadderBlock>> LADDERS = new LinkedHashMap<>();
+
+    public static final DeferredBlock<RotatedPillarBlock> WITHER_BONE_BLOCK = BLOCKS.registerBlock(
+            "wither_bone_block", RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK));
 
     static {
         for (String wood : WOODS) {

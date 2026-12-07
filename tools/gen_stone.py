@@ -17,11 +17,20 @@ JAVA = "src/main/java/com/vanillaplus/GeneratedBlocks.java"
 def hx(s): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
 
 # pal = deep, dark, mid, light, lighter
+def P(*cols): return [hx(c) for c in cols]
 STONES = {
-    "marble":    dict(name="Marble",    pal=[hx(c) for c in ("a9a6a0", "cfccc5", "e4e2dc", "f0eee9", "fbfaf7")],
-                      face="creeper",  map="QUARTZ", size=64, count=3),
-    "limestone": dict(name="Limestone", pal=[hx(c) for c in ("b3a47e", "cbbd97", "dfd3b0", "ebe2c6", "f4eedb")],
-                      face="skeleton", map="SAND",   size=56, count=3),
+    # new stones (own natural block + worldgen)
+    "marble":     dict(name="Marble",     new=True, pal=P("a9a6a0", "cfccc5", "e4e2dc", "f0eee9", "fbfaf7"), face="creeper",  map="QUARTZ", size=64, count=3),
+    "limestone":  dict(name="Limestone",  new=True, pal=P("b3a47e", "cbbd97", "dfd3b0", "ebe2c6", "f4eedb"), face="skeleton", map="SAND",   size=56, count=3),
+    # vanilla stones (variants are made from the vanilla block)
+    "stone":      dict(name="Stone",      base="minecraft:stone",      pal=P("5a5a5a", "6b6b6b", "7d7d7d", "8f8f8f", "a0a0a0"), face="zombie",   map="STONE"),
+    "granite":    dict(name="Granite",    base="minecraft:granite",    pal=P("6f4a3d", "85594a", "9a6b5b", "ae7c6a", "c0907c"), face="pig",      map="DIRT"),
+    "diorite":    dict(name="Diorite",    base="minecraft:diorite",    pal=P("8f8f8f", "a5a5a5", "bdbdbd", "d0d0d0", "e2e2e2"), face="spider",   map="QUARTZ"),
+    "andesite":   dict(name="Andesite",   base="minecraft:andesite",   pal=P("6a6a68", "7a7a78", "898987", "999997", "a9a9a7"), face="enderman", map="STONE"),
+    "deepslate":  dict(name="Deepslate",  base="minecraft:deepslate",  pal=P("2c2c30", "38383d", "47474c", "57575c", "67676c"), face="villager", map="DEEPSLATE"),
+    "tuff":       dict(name="Tuff",       base="minecraft:tuff",       pal=P("4f5348", "5f6358", "6e7266", "7e8276", "8e9286"), face="blaze",    map="TERRACOTTA_GRAY"),
+    "blackstone": dict(name="Blackstone", base="minecraft:blackstone", pal=P("1b171c", "262126", "312b32", "3d363e", "4a424b"), face="piglin",   map="BLACK"),
+    "netherrack": dict(name="Netherrack", base="minecraft:netherrack", pal=P("5a2323", "6c2b2b", "7e3434", "914040", "a44c4c"), face="ghast",    map="NETHER"),
 }
 SHAPES = ["rough", "cobbled", "large_bricks", "small_bricks", "tiles", "pillar", "chiseled", "cut", "polished"]
 STATES = [None, "mossy", "cracked"]
@@ -30,6 +39,14 @@ DERIVE_SHAPES = {None, "rough", "cobbled", "large_bricks", "small_bricks", "tile
 FACES = {
     "creeper":  ["........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X..", "........"],
     "skeleton": ["........", ".XX..XX.", ".XX..XX.", "...XX...", "........", ".X.XX.X.", ".XXXXXX.", "........"],
+    "zombie":   ["........", ".XX..XX.", ".XX..XX.", "........", "..XXXX..", ".X....X.", "........", "........"],
+    "pig":      ["........", "........", ".XX..XX.", "........", ".XXXXXX.", ".X.XX.X.", ".XXXXXX.", "........"],
+    "spider":   ["X..XX..X", ".X.XX.X.", "..XXXX..", ".XX..XX.", ".XX..XX.", "..XXXX..", ".X.XX.X.", "X..XX..X"],
+    "enderman": ["........", "........", "XXX..XXX", "XXX..XXX", "........", "........", "........", "........"],
+    "villager": ["........", ".XX..XX.", "........", "...XX...", "...XX...", "...XX...", "........", "........"],
+    "blaze":    ["........", "XX....XX", "XX....XX", "........", ".XXXXXX.", "........", "........", "........"],
+    "piglin":   ["........", ".XX..XX.", "........", ".XXXXXX.", ".X.XX.X.", ".XXXXXX.", "........", "........"],
+    "ghast":    ["........", ".XXXXXX.", "........", ".X....X.", "........", "...XX...", "...XX...", "........"],
 }
 
 # ---------------------------------------------------------------- helpers
@@ -206,9 +223,10 @@ def derive(parent):
             stone=parent["stone"], shape=parent["shape"], state=parent["state"])
 
 for stone, S in STONES.items():
-    nat = ent(id=stone, name=S["name"], kind="cube", side=tex_natural(rnd(stone), stone, S["pal"]), end=None,
-              stone=stone, shape=None, state=None, parent=None)
-    derive(nat)
+    if S.get("new"):
+        nat = ent(id=stone, name=S["name"], kind="cube", side=tex_natural(rnd(stone), stone, S["pal"]), end=None,
+                  stone=stone, shape=None, state=None, parent=None)
+        derive(nat)
     for shape in SHAPES:
         for state in STATES:
             side, end = shape_tex(stone, shape)
@@ -311,14 +329,15 @@ def N(i): return f"{MOD}:{i}"
 def shaped(name, pattern, key, result, count):
     R(name, {"type": "minecraft:crafting_shaped", "category": "building", "key": key, "pattern": pattern,
              "result": {"id": N(result), "count": count}})
+def ref(i): return i if ":" in i else N(i)
 def cut(src, res, count=1):
-    R(f"{res}_from_{src}_stonecutting", {"type": "minecraft:stonecutting", "ingredient": N(src),
+    R(f"{res}_from_{src.replace(':', '_')}_stonecutting", {"type": "minecraft:stonecutting", "ingredient": ref(src),
                                          "result": {"id": N(res), "count": count}})
 
 for stone in STONES:
-    base = stone
+    base = stone if STONES[stone].get("new") else STONES[stone]["base"]
     pol = bid(stone, "polished", None)
-    shaped(f"{pol}_crafting", ["SS", "SS"], {"S": N(base)}, pol, 4)
+    shaped(f"{pol}_crafting", ["SS", "SS"], {"S": ref(base)}, pol, 4)
     shaped(f"{bid(stone,'pillar',None)}_crafting", ["P", "P"], {"P": N(pol)}, bid(stone, "pillar", None), 2)
     shaped(f"{bid(stone,'chiseled',None)}_crafting", ["S", "S"], {"S": N(pol + "_slab")}, bid(stone, "chiseled", None), 1)
     for shape in SHAPES:
@@ -340,6 +359,7 @@ for stone in STONES:
 
 # ---------------------------------------------------------------- worldgen
 for stone, S in STONES.items():
+    if not S.get("new"): continue
     wj(f"{DATA}/worldgen/feature/ore_{stone}.json", {
         "type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": S["size"],
         "targets": [{"state": N(stone), "target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}}]})
@@ -377,20 +397,27 @@ cur.update(lang); wj(lp, cur)
 # ---------------------------------------------------------------- Java registration
 lines = []
 for e in entries:
-    i, k = e["id"], e["kind"]; mc = STONES[e["stone"]]["map"]; v = "b_" + i
+    i, k = e["id"], e["kind"]; mc = STONES[e["stone"]]["map"]
     if k in ("cube", "column"):  f, p = "Block::new", f"stone(MapColor.{mc})"
     elif k == "pillar":          f, p = "RotatedPillarBlock::new", f"stone(MapColor.{mc})"
     elif k == "slab":            f, p = "SlabBlock::new", f"slab(MapColor.{mc})"
     elif k == "wall":            f, p = "WallBlock::new", f"wall(MapColor.{mc})"
-    else:                        f, p = f"p -> new StairBlock(b_{e['parent']}.get().defaultBlockState(), p)", f"stairs(MapColor.{mc})"
-    lines.append(f'        DeferredBlock<Block> {v} = add("{i}", {f}, () -> {p});')
+    else:                        f, p = f'p -> new StairBlock(BY_ID.get("{e["parent"]}").get().defaultBlockState(), p)', f"stairs(MapColor.{mc})"
+    lines.append(f'        add("{i}", {f}, () -> {p});')
+
+CHUNK = 100
+parts = [lines[n:n+CHUNK] for n in range(0, len(lines), CHUNK)]
+methods = "\n".join(f"    private static void part{n}() {{\n" + "\n".join(c) + "\n    }\n" for n, c in enumerate(parts))
+calls = "\n".join(f"        part{n}();" for n in range(len(parts)))
 
 java = f"""package com.vanillaplus;
 
 // GENERATED by tools/gen_stone.py -- do not edit by hand; edit the script and re-run it.
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -407,6 +434,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class GeneratedBlocks {{
     /** Every block registered here, in creative-tab order. */
     public static final List<DeferredBlock<Block>> ALL = new ArrayList<>();
+    private static final Map<String, DeferredBlock<Block>> BY_ID = new HashMap<>();
 
     private GeneratedBlocks() {{}}
 
@@ -418,6 +446,7 @@ public final class GeneratedBlocks {{
         DeferredBlock<Block> b = ModBlocks.BLOCKS.registerBlock(id, factory, props);
         ModItems.ITEMS.registerSimpleBlockItem(b);
         ALL.add(b);
+        BY_ID.put(id, b);
         return b;
     }}
 
@@ -426,8 +455,9 @@ public final class GeneratedBlocks {{
     private static BlockBehaviour.Properties stairs(MapColor c) {{ return BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_STAIRS).mapColor(c); }}
     private static BlockBehaviour.Properties wall(MapColor c)   {{ return BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE_WALL).mapColor(c); }}
 
+{methods}
     static {{
-{chr(10).join(lines)}
+{calls}
     }}
 }}
 """

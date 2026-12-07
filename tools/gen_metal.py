@@ -5,6 +5,7 @@ and doors + trapdoors for gold/netherite. Run AFTER generate.py and gen_stone.py
 Add metals/families in the tables below and re-run."""
 import json, os, random, hashlib
 from PIL import Image
+from common import loot_self as _loot
 
 MOD = "vanillaplus"
 RES = "src/main/resources"
@@ -113,15 +114,7 @@ ents = []                # for recipes
 def N(i): return f"{MOD}:{i}"
 def R(name, obj): wj(f"{DATA}/recipe/{name}.json", obj)
 def loot_self(i, extra_cond=None, count_double=False):
-    entry = {"type": "minecraft:item", "name": N(i)}
-    if extra_cond: entry["conditions"] = [extra_cond]
-    pool = {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}], "entries": [entry]}
-    if count_double:
-        pool = {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": N(i), "functions": [
-            {"function": "minecraft:set_count", "count": 2.0, "add": False,
-             "conditions": [{"condition": "minecraft:block_state_property", "block": N(i), "properties": {"type": "double"}}]},
-            {"function": "minecraft:explosion_decay"}]}]}
-    wj(f"{DATA}/loot_table/blocks/{i}.json", {"type": "minecraft:block", "pools": [pool]})
+    _loot(i, double_slab=count_double, half_lower=bool(extra_cond))
 
 def item_def(i, model): wj(f"{ASSETS}/items/{i}.json", {"model": {"type": "minecraft:model", "model": model}})
 

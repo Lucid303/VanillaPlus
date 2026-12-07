@@ -40,12 +40,11 @@ for wood, (name, base) in WOODS.items():
         "textures": {"end": f"minecraft:block/{wood}_planks", "side": f"{MOD}:block/{i}"}})
     wj(f"{ASSETS}/blockstates/{i}.json", {"variants": {"": {"model": f"{MOD}:block/{i}"}}})
     item_def(i, f"{MOD}:block/{i}")
-    wj(f"{DATA}/loot_table/blocks/{i}.json", {"type": "minecraft:block", "pools": [{"rolls": 1.0, "bonus_rolls": 0.0, "entries": [
+    wj(f"{DATA}/loot_table/blocks/{i}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0.0, "entries": [
         {"type": "minecraft:alternatives", "children": [
-            {"type": "minecraft:item", "name": N(i), "conditions": [{"condition": "minecraft:match_tool", "predicate": {
-                "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]},
-            {"type": "minecraft:item", "name": "minecraft:book", "functions": [
-                {"function": "minecraft:set_count", "count": 3.0}, {"function": "minecraft:explosion_decay"}]}]}]}]})
+            {"type": "minecraft:item", "name": N(i), "condition": "minecraft:tool/can_silk_touch"},
+            {"type": "minecraft:item", "name": "minecraft:book", "modifier": [
+                {"type": "minecraft:set_count", "count": 3}, {"type": "minecraft:explosion_decay"}]}]}]}]})
     R(f"{i}_crafting", {"type": "minecraft:crafting_shaped", "category": "misc",
                         "key": {"P": f"minecraft:{wood}_planks", "B": "minecraft:book"},
                         "pattern": ["PPP", "BBB", "PPP"], "result": {"id": N(i), "count": 1}})

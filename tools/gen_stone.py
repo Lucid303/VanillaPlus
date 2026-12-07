@@ -5,6 +5,7 @@ Run from the project root AFTER tools/generate.py:   python3 tools/gen_stone.py
 To add a stone type, add an entry to STONES and re-run."""
 import json, os, random, math, hashlib
 from PIL import Image
+from common import loot_self as _loot
 
 MOD = "vanillaplus"
 RES = "src/main/resources"
@@ -292,17 +293,7 @@ for e in entries:
     wj(f"{ASSETS}/items/{i}.json", {"model": {"type": "minecraft:model", "model": item_model}})
     lang[f"block.{MOD}.{i}"] = e["name"]
 
-    # loot table
-    if k == "slab":
-        fn = [{"function": "minecraft:set_count", "count": 2.0, "add": False,
-               "conditions": [{"condition": "minecraft:block_state_property", "block": f"{MOD}:{i}", "properties": {"type": "double"}}]},
-              {"function": "minecraft:explosion_decay"}]
-        entry = {"type": "minecraft:item", "name": f"{MOD}:{i}", "functions": fn}
-        pool = {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [entry]}
-    else:
-        pool = {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
-                "entries": [{"type": "minecraft:item", "name": f"{MOD}:{i}"}]}
-    wj(f"{DATA}/loot_table/blocks/{i}.json", {"type": "minecraft:block", "pools": [pool]})
+    _loot(i, double_slab=(k == "slab"))
 
     tags["pickaxe"].append(f"{MOD}:{i}")
     if k == "slab": tags["slabs"].append(f"{MOD}:{i}")
@@ -349,10 +340,9 @@ for stone in STONES:
 
 # ---------------------------------------------------------------- worldgen
 for stone, S in STONES.items():
-    wj(f"{DATA}/worldgen/configured_feature/ore_{stone}.json", {
-        "type": "minecraft:ore",
-        "config": {"discard_chance_on_air_exposure": 0.0, "size": S["size"], "targets": [
-            {"state": {"Name": N(stone)}, "target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}}]}})
+    wj(f"{DATA}/worldgen/feature/ore_{stone}.json", {
+        "type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": S["size"],
+        "targets": [{"state": N(stone), "target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}}]})
     wj(f"{DATA}/worldgen/placed_feature/ore_{stone}.json", {
         "feature": N(f"ore_{stone}"),
         "placement": [{"type": "minecraft:count", "count": S["count"]}, {"type": "minecraft:in_square"},
@@ -364,19 +354,17 @@ for stone, S in STONES.items():
         "features": N(f"ore_{stone}"), "step": "underground_ores"})
 
 # ---------------------------------------------------------------- husks drop sand
+LOOTING_COUNT = {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                 "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}
+UP_TO_2 = {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}}
 wj(f"{MC}/loot_table/entities/husk.json", {"type": "minecraft:entity", "pools": [
-    {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:rotten_flesh", "functions": [
-        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 2.0}},
-        {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
-         "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}]}]},
-    {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:sand", "functions": [
-        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 2.0}},
-        {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
-         "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}]}]},
-    {"rolls": 1.0, "bonus_rolls": 0.0,
-     "conditions": [{"condition": "minecraft:killed_by_player"},
-                    {"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
-                     "unenchanted_chance": 0.025, "enchanted_chance": {"type": "minecraft:linear", "base": 0.035, "per_level_above_first": 0.01}}],
+    {"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:rotten_flesh", "modifier": [UP_TO_2, LOOTING_COUNT]}]},
+    {"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": "minecraft:sand", "modifier": [UP_TO_2, LOOTING_COUNT]}]},
+    {"rolls": 1, "bonus_rolls": 0.0,
+     "condition": {"type": "minecraft:all_of", "terms": [
+         {"type": "minecraft:killed_by_player"},
+         {"type": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.025, "enchanted_chance": {"type": "minecraft:linear", "base": 0.035, "per_level_above_first": 0.01}}]},
      "entries": [{"type": "minecraft:item", "name": "minecraft:iron_ingot"},
                  {"type": "minecraft:item", "name": "minecraft:carrot"},
                  {"type": "minecraft:item", "name": "minecraft:potato"}]}]})

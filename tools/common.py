@@ -30,15 +30,20 @@ def merge_lang(d):
     cur = json.load(open(lp)) if os.path.exists(lp) else {}
     cur.update(d); wj(lp, cur)
 
-def loot_self(i, double_slab=False):
+# Loot tables use the 26.3 format: a pool takes ONE "condition" object, predicates name their kind with "type",
+# loot functions use "type" and live in an entry's "modifier" list.
+def loot_self(i, double_slab=False, half_lower=False):
     if double_slab:
-        pool = {"rolls": 1.0, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": N(i), "functions": [
-            {"function": "minecraft:set_count", "count": 2.0, "add": False,
-             "conditions": [{"condition": "minecraft:block_state_property", "block": N(i), "properties": {"type": "double"}}]},
-            {"function": "minecraft:explosion_decay"}]}]}
+        entry = {"type": "minecraft:item", "name": N(i), "modifier": [
+            {"type": "minecraft:set_count", "count": 2, "add": False,
+             "condition": {"type": "minecraft:match_block", "blocks": N(i), "state": {"type": "double"}}},
+            {"type": "minecraft:explosion_decay"}]}
+        pool = {"rolls": 1, "bonus_rolls": 0.0, "entries": [entry]}
     else:
-        pool = {"rolls": 1.0, "bonus_rolls": 0.0, "conditions": [{"condition": "minecraft:survives_explosion"}],
-                "entries": [{"type": "minecraft:item", "name": N(i)}]}
+        entry = {"type": "minecraft:item", "name": N(i)}
+        if half_lower:
+            entry["condition"] = {"type": "minecraft:match_block", "blocks": N(i), "state": {"half": "lower"}}
+        pool = {"rolls": 1, "bonus_rolls": 0.0, "condition": {"type": "minecraft:survives_explosion"}, "entries": [entry]}
     wj(f"{DATA}/loot_table/blocks/{i}.json", {"type": "minecraft:block", "pools": [pool]})
 
 def stairs_state(mref):

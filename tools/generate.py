@@ -109,8 +109,8 @@ for wood, (name, base, planks) in WOODS.items():
 
     wj(f"{DATA}/loot_table/blocks/{bid}.json", {
         "type": "minecraft:block",
-        "pools": [{"rolls": 1.0, "bonus_rolls": 0.0,
-                   "conditions": [{"condition": "minecraft:survives_explosion"}],
+        "pools": [{"rolls": 1, "bonus_rolls": 0.0,
+                   "condition": {"type": "minecraft:survives_explosion"},
                    "entries": [{"type": "minecraft:item", "name": f"{MOD}:{bid}"}]}]})
     wj(f"{DATA}/recipe/{bid}.json", {
         "type": "minecraft:crafting_shaped", "category": "misc",
@@ -129,14 +129,14 @@ lang[f"item.{MOD}.ravager_tusk"] = "Ravager Tusk"
 wj(f"{MC_DATA}/loot_table/entities/ravager.json", {
     "type": "minecraft:entity",
     "pools": [
-        {"rolls": 1.0, "bonus_rolls": 0.0,
+        {"rolls": 1, "bonus_rolls": 0.0,
          "entries": [{"type": "minecraft:item", "name": "minecraft:saddle"}]},
-        {"rolls": 1.0, "bonus_rolls": 0.0,
+        {"rolls": 1, "bonus_rolls": 0.0,
          "entries": [{"type": "minecraft:item", "name": f"{MOD}:ravager_tusk",
-                      "functions": [
-                          {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1.0, "max": 2.0}},
-                          {"function": "minecraft:enchanted_count_increase",
-                           "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}]}]}]})
+                      "modifier": [
+                          {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
+                          {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                           "count": {"type": "minecraft:uniform", "min": 0.0, "max": 1.0}}]}]}]})
 
 # --- Copper bulb: 4 copper ingots + 1 redstone (replaces the vanilla recipe) ---
 wj(f"{MC_DATA}/recipe/copper_bulb.json", {

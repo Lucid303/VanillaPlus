@@ -144,5 +144,7 @@ wj(f"{MC_DATA}/recipe/copper_bulb.json", {
 # --- Tags + lang ---
 wj(f"{MC_DATA}/tags/block/climbable.json", {"replace": False, "values": climbable})
 wj(f"{MC_DATA}/tags/block/mineable/axe.json", {"replace": False, "values": axe})
-wj(f"{ASSETS}/lang/en_us.json", lang)
+lp = f"{ASSETS}/lang/en_us.json"
+cur = json.load(open(lp)) if os.path.exists(lp) else {}
+cur.update(lang); wj(lp, cur)
 print("generated", len(WOODS), "ladders + tusk + copper bulb recipe")

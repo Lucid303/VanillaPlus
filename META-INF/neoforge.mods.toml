@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="vanillaplus"
+version="0.1.0"
+displayName="Vanilla Plus"
+description='''A big vanilla-style expansion: wood variants, new items, tweaked recipes and more.'''
+
+[[dependencies.vanillaplus]]
+    modId="neoforge"
+    type="required"
+    versionRange="[26.3.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vanillaplus]]
+    modId="minecraft"
+    type="required"
+    versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"

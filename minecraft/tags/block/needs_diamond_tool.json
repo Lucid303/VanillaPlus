@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "vanillaplus:cut_netherite",
+    "vanillaplus:cut_netherite_slab",
+    "vanillaplus:cut_netherite_stairs",
+    "vanillaplus:netherite_door",
+    "vanillaplus:netherite_ladder",
+    "vanillaplus:netherite_trapdoor"
+  ]
+}

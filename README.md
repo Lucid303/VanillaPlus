@@ -13,11 +13,18 @@ If the run fails, open it, copy the red error text from the "Build" step and sen
 JDK 25 + Gradle 9.2: run `gradle build`, jar appears in `build/libs/`. `gradle runClient` launches the game.
 
 ## Regenerating assets
-Textures, models, blockstates, recipes, loot tables, tags and lang are produced by
-`python3 tools/generate.py` (needs `pip install pillow`). Edit the script, re-run, done.
+Everything under `src/main/resources` (and `GeneratedBlocks.java`) is produced by scripts. Needs `pip install pillow`.
+Run in this order from the project root:
+    python3 tools/generate.py     # ladders, ravager tusk, copper bulb recipe
+    python3 tools/gen_stone.py    # marble + limestone families, worldgen, husk sand drop
+    python3 tools/gen_metal.py    # cut metals, metal ladders, gold/netherite doors + trapdoors
+Edit a script, re-run, commit the changed files.
 
 ## Included so far
 - Ladders for spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped
-  (recipe: 6 sticks + 1 matching planks -> 3 ladders; climbable; axe-mineable)
-- Ravager tusk item (dropped by ravagers, 1-2, looting increases it)
-- Copper bulb recipe changed to 4 copper ingots + 1 redstone
+- Ravager tusk (ravager drop); copper bulb = 4 copper ingots + 1 redstone; husks drop sand
+- Marble and limestone: natural block (generates underground in the overworld) plus rough, cobbled, large bricks,
+  small bricks, tiles, pillar, chiseled (creeper / skeleton face), cut, polished, each with mossy and cracked versions,
+  and slabs/stairs/walls where it makes sense. Crafting + stonecutter recipes included (188 blocks total).
+- Cut iron / gold / netherite (+ slabs and stairs); ladders in iron, copper, gold, netherite;
+  doors and trapdoors in gold and netherite (redstone-operated like iron). Crafting + stonecutter recipes included.

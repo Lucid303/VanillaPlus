@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "vanillaplus:acacia_ladder",
+    "vanillaplus:bamboo_ladder",
+    "vanillaplus:birch_ladder",
+    "vanillaplus:cherry_ladder",
+    "vanillaplus:copper_ladder",
+    "vanillaplus:crimson_ladder",
+    "vanillaplus:dark_oak_ladder",
+    "vanillaplus:gold_ladder",
+    "vanillaplus:iron_ladder",
+    "vanillaplus:jungle_ladder",
+    "vanillaplus:mangrove_ladder",
+    "vanillaplus:netherite_ladder",
+    "vanillaplus:pale_oak_ladder",
+    "vanillaplus:spruce_ladder",
+    "vanillaplus:warped_ladder"
+  ]
+}

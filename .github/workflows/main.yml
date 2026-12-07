@@ -15,20 +15,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate textures, models, recipes and block registrations
+        run: |
+          pip install pillow
+          rm -rf src/main/resources/assets src/main/resources/data
+          python3 tools/generate_all.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
+
       - name: Build
         run: gradle build --no-daemon
+
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
           name: vanillaplus-jar
           path: build/libs/*.jar
+
       - name: Attach jar to release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2

@@ -166,7 +166,7 @@ for metal, M in METALS.items():
         R(f"{c}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": M["block"]},
                             "pattern": ["BB", "BB"], "result": {"id": N(c), "count": 4}})
         R(f"{c}_from_block_stonecutting", {"type": "minecraft:stonecutting", "ingredient": M["block"], "result": {"id": N(c), "count": 4}})
-        java_lines.append(("building", f'        DeferredBlock<Block> b_{c} = add("{c}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.{M["jb"]}), false);'))
+        java_lines.append(("building", f'        DeferredBlock<Block> b_{c} = add("{c}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{M["jb"].lower()}")), false);'))
         tx = {"bottom": f"{MOD}:block/{c}", "top": f"{MOD}:block/{c}", "side": f"{MOD}:block/{c}"}
         # slab
         s = f"{c}_slab"
@@ -179,7 +179,7 @@ for metal, M in METALS.items():
         R(f"{s}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"S": N(c)}, "pattern": ["SSS"], "result": {"id": N(s), "count": 6}})
         R(f"{s}_from_cut_stonecutting", {"type": "minecraft:stonecutting", "ingredient": N(c), "result": {"id": N(s), "count": 2}})
         R(f"{s}_from_block_stonecutting", {"type": "minecraft:stonecutting", "ingredient": M["block"], "result": {"id": N(s), "count": 8}})
-        java_lines.append(("building", f'        add("{s}", SlabBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.{M["jb"]}), false);'))
+        java_lines.append(("building", f'        add("{s}", SlabBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{M["jb"].lower()}")), false);'))
         # stairs
         t = f"{c}_stairs"
         for suf, par in (("", "stairs"), ("_inner", "inner_stairs"), ("_outer", "outer_stairs")):
@@ -190,7 +190,7 @@ for metal, M in METALS.items():
         R(f"{t}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"S": N(c)}, "pattern": ["S  ", "SS ", "SSS"], "result": {"id": N(t), "count": 4}})
         R(f"{t}_from_cut_stonecutting", {"type": "minecraft:stonecutting", "ingredient": N(c), "result": {"id": N(t), "count": 1}})
         R(f"{t}_from_block_stonecutting", {"type": "minecraft:stonecutting", "ingredient": M["block"], "result": {"id": N(t), "count": 4}})
-        java_lines.append(("building", f'        add("{t}", p -> new StairBlock(b_{c}.get().defaultBlockState(), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.{M["jb"]}), false);'))
+        java_lines.append(("building", f'        add("{t}", p -> new StairBlock(b_{c}.get().defaultBlockState(), p), () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{M["jb"].lower()}")), false);'))
 
     if "door" in M["fam"]:
         d = f"{metal}_door"
@@ -220,7 +220,7 @@ for metal, M in METALS.items():
         tags["pickaxe"].append(N(d)); tags["doors"].append(N(d)); tier(metal, d)
         R(f"{d}_crafting", {"type": "minecraft:crafting_shaped", "category": "redstone", "key": {"I": M["ingot"]},
                             "pattern": ["II", "II", "II"], "result": {"id": N(d), "count": 3}})
-        java_lines.append(("door", f'        DeferredBlock<Block> b_{d} = addBlockOnly("{d}", p -> new DoorBlock(BlockSetType.{M["st"]}, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_DOOR));\n'
+        java_lines.append(("door", f'        DeferredBlock<Block> b_{d} = addBlockOnly("{d}", p -> new DoorBlock(BlockSetType.{M["st"]}, p), () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("iron_door")));\n'
                                    f'        ALL_FUNCTIONAL.add(ModItems.ITEMS.registerItem("{d}", p -> new DoubleHighBlockItem(b_{d}.get(), p.useBlockDescriptionPrefix())));'))
 
     if "trapdoor" in M["fam"]:
@@ -244,7 +244,7 @@ for metal, M in METALS.items():
         tags["pickaxe"].append(N(t)); tags["trapdoors"].append(N(t)); tier(metal, t)
         R(f"{t}_crafting", {"type": "minecraft:crafting_shaped", "category": "redstone", "key": {"I": M["ingot"]},
                             "pattern": ["II", "II"], "result": {"id": N(t), "count": 1}})
-        java_lines.append(("functional", f'        add("{t}", p -> new TrapDoorBlock(BlockSetType.{M["st"]}, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_TRAPDOOR), true);'))
+        java_lines.append(("functional", f'        add("{t}", p -> new TrapDoorBlock(BlockSetType.{M["st"]}, p), () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("iron_trapdoor")), true);'))
 
 # ---------------------------------------------------------------- tags (merge with what other scripts wrote)
 def merge_tag(path, values):

@@ -29,7 +29,7 @@ STONES = {
     "andesite":   dict(name="Andesite",   base="minecraft:andesite",   pal=P("6a6a68", "7a7a78", "898987", "999997", "a9a9a7"), face="enderman", map="STONE"),
     "deepslate":  dict(name="Deepslate",  base="minecraft:deepslate",  pal=P("2c2c30", "38383d", "47474c", "57575c", "67676c"), face="villager", map="DEEPSLATE"),
     "tuff":       dict(name="Tuff",       base="minecraft:tuff",       pal=P("4f5348", "5f6358", "6e7266", "7e8276", "8e9286"), face="blaze",    map="TERRACOTTA_GRAY"),
-    "blackstone": dict(name="Blackstone", base="minecraft:blackstone", pal=P("1b171c", "262126", "312b32", "3d363e", "4a424b"), face="piglin",   map="BLACK"),
+    "blackstone": dict(name="Blackstone", base="minecraft:blackstone", pal=P("1b171c", "262126", "312b32", "3d363e", "4a424b"), face="piglin",   map="COLOR_BLACK"),
     "netherrack": dict(name="Netherrack", base="minecraft:netherrack", pal=P("5a2323", "6c2b2b", "7e3434", "914040", "a44c4c"), face="ghast",    map="NETHER"),
 }
 SHAPES = ["rough", "cobbled", "large_bricks", "small_bricks", "tiles", "pillar", "chiseled", "cut", "polished"]

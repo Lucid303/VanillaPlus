@@ -41,7 +41,7 @@ for k, (name, top, side, bottom, jb, mc) in LAYERS.items():
                           "ingredients": [mc], "result": {"id": N(i), "count": 8}})
     R(f"{k}_from_layers", {"type": "minecraft:crafting_shapeless", "category": "building",
                            "ingredients": [N(i)] * 8, "result": {"id": mc, "count": 1}})
-    java.append(f'        add("{i}", LayerBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.{jb}).noOcclusion());')
+    java.append(f'        add("{i}", LayerBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{jb.lower()}")).noOcclusion());')
 
 merge_tag(f"{MC}/tags/block/mineable/shovel.json", shovel)
 merge_lang(lang)

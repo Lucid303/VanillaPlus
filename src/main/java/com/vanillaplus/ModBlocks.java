@@ -23,7 +23,7 @@ public class ModBlocks {
 
     public static final DeferredBlock<RotatedPillarBlock> WITHER_BONE_BLOCK = BLOCKS.registerBlock(
             "wither_bone_block", RotatedPillarBlock::new,
-            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK));
+            () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("bone_block")));
 
     static {
         for (String wood : WOODS) {

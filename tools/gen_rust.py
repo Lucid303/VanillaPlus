@@ -61,7 +61,7 @@ for waxed in (False, True):
         tags["slabs"].append(N(slab)); tags["stairs"].append(N(stairs))
 
         ticking = (not waxed) and stage != "rusted"
-        pr = "() -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)" + (".randomTicks()" if ticking else "")
+        pr = '() -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("iron_block"))' + (".randomTicks()" if ticking else "")
         fc, sc = ("RustBlocks.Full::new", "RustBlocks.Slab::new") if ticking else ("Block::new", "SlabBlock::new")
         stc = (f'p -> new RustBlocks.Stair(BY_ID.get("{full}").get().defaultBlockState(), p)' if ticking
                else f'p -> new StairBlock(BY_ID.get("{full}").get().defaultBlockState(), p)')

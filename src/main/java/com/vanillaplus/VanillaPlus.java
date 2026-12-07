@@ -2,7 +2,8 @@ package com.vanillaplus;
 
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,8 +32,8 @@ public class VanillaPlus {
 
     /** Our barrels and jukeboxes reuse the vanilla block entities, so they must be added as valid blocks. */
     private void addBlockEntityBlocks(BlockEntityTypeAddBlocksEvent event) {
-        event.modify(BlockEntityType.BARREL, GeneratedWood.BARRELS.stream().map(DeferredBlock::get).toArray(Block[]::new));
-        event.modify(BlockEntityType.JUKEBOX, GeneratedWood.JUKEBOXES.stream().map(DeferredBlock::get).toArray(Block[]::new));
+        event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("barrel")), GeneratedWood.BARRELS.stream().map(DeferredBlock::get).toArray(Block[]::new));
+        event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("jukebox")), GeneratedWood.JUKEBOXES.stream().map(DeferredBlock::get).toArray(Block[]::new));
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

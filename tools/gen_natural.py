@@ -51,9 +51,9 @@ for k, (name, top, bottom, side, model, jb, tool) in NAT.items():
     mc = f"minecraft:{'snow_block' if k == 'snow' else 'moss_block' if k == 'moss' else k}"
     R(f"{s}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": mc}, "pattern": ["BBB"], "result": {"id": N(s), "count": 6}})
     R(f"{t}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": mc}, "pattern": ["B  ", "BB ", "BBB"], "result": {"id": N(t), "count": 4}})
-    props = f"() -> BlockBehaviour.Properties.ofFullCopy(Blocks.{jb})"
+    props = f'() -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{jb.lower()}"))'
     java.append(f'        add("{s}", SlabBlock::new, {props});')
-    java.append(f'        add("{t}", p -> new StairBlock(Blocks.{jb}.defaultBlockState(), p), {props});')
+    java.append(f'        add("{t}", p -> new StairBlock(Vanilla.block("{jb.lower()}").defaultBlockState(), p), {props});')
 
 for k, (name, tex, jb, mc, tool, diamond) in EXTRA.items():
     t_ref = f"minecraft:block/{tex}"
@@ -89,9 +89,9 @@ for k, (name, tex, jb, mc, tool, diamond) in EXTRA.items():
     R(f"{s_}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": mc}, "pattern": ["BBB"], "result": {"id": N(s_), "count": 6}})
     R(f"{t_}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": mc}, "pattern": ["B  ", "BB ", "BBB"], "result": {"id": N(t_), "count": 4}})
     R(f"{w_}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": mc}, "pattern": ["BBB", "BBB"], "result": {"id": N(w_), "count": 6}})
-    props = f"() -> BlockBehaviour.Properties.ofFullCopy(Blocks.{jb})"
+    props = f'() -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{jb.lower()}"))'
     java.append(f'        add("{s_}", SlabBlock::new, {props});')
-    java.append(f'        add("{t_}", p -> new StairBlock(Blocks.{jb}.defaultBlockState(), p), {props});')
+    java.append(f'        add("{t_}", p -> new StairBlock(Vanilla.block("{jb.lower()}").defaultBlockState(), p), {props});')
     java.append(f'        add("{w_}", WallBlock::new, {props});')
 
 B = f"{MC}/tags/block"

@@ -79,7 +79,7 @@ def block(i, name, img):
     wj(f"{ASSETS}/models/block/{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{i}"}})
     wj(f"{ASSETS}/blockstates/{i}.json", {"variants": {"": {"model": f"{MOD}:block/{i}"}}})
     item_def(i, f"{MOD}:block/{i}"); loot_self(i); lang[f"block.{MOD}.{i}"] = name
-    java.append(f'        add("{i}", TransparentBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS));')
+    java.append(f'        add("{i}", TransparentBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("glass")));')
 
 def trapdoor(i, name, img):
     img.save(f"{ASSETS}/textures/block/{i}.png")
@@ -99,7 +99,7 @@ def trapdoor(i, name, img):
     wj(f"{ASSETS}/blockstates/{i}.json", {"variants": v})
     item_def(i, f"{MOD}:block/{i}_bottom"); loot_self(i); lang[f"block.{MOD}.{i}"] = name
     trap_tags.append(N(i))
-    java.append(f'        add("{i}", p -> new TrapDoorBlock(BlockSetType.OAK, p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_TRAPDOOR).sound(SoundType.GLASS));')
+    java.append(f'        add("{i}", p -> new TrapDoorBlock(BlockSetType.OAK, p), () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("iron_trapdoor")).sound(SoundType.GLASS));')
 
 for tid, t in TYPES.items():
     name, base_item = t[0], t[1]

@@ -98,7 +98,7 @@ for wood, (name, base) in WOODS.items():
                         "pattern": ["PPP", "BBB", "PPP"], "result": {"id": N(i), "count": 1}})
     lang[f"block.{MOD}.{i}"] = f"{name} Bookshelf"
     tags_axe.append(N(i)); tags_power.append(N(i))
-    java.append(f'        add("{i}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BOOKSHELF));')
+    java.append(f'        add("{i}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("bookshelf")));')
 
     # ---- barrel ----
     b = f"{wood}_barrel"; rb = rnd(b)
@@ -117,7 +117,7 @@ for wood, (name, base) in WOODS.items():
     R(f"{b}_crafting", {"type": "minecraft:crafting_shaped", "category": "misc",
                         "key": {"P": f"minecraft:{wood}_planks", "S": f"minecraft:{wood}_slab"},
                         "pattern": ["PSP", "P P", "PSP"], "result": {"id": N(b), "count": 1}})
-    java.append(f'        BARRELS.add(add("{b}", BarrelBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL)));')
+    java.append(f'        BARRELS.add(add("{b}", BarrelBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("barrel"))));')
 
     # ---- jukebox ----
     j = f"{wood}_jukebox"; rj = rnd(j)
@@ -130,7 +130,7 @@ for wood, (name, base) in WOODS.items():
     R(f"{j}_crafting", {"type": "minecraft:crafting_shaped", "category": "misc",
                         "key": {"P": f"minecraft:{wood}_planks", "D": "minecraft:diamond"},
                         "pattern": ["PPP", "PDP", "PPP"], "result": {"id": N(j), "count": 1}})
-    java.append(f'        JUKEBOXES.add(add("{j}", JukeboxBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.JUKEBOX)));')
+    java.append(f'        JUKEBOXES.add(add("{j}", JukeboxBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("jukebox"))));')
 
 merge_tag(f"{MC}/tags/block/mineable/axe.json", tags_axe)
 merge_tag(f"{MC}/tags/block/enchantment_power_provider.json", tags_power)

@@ -40,3 +40,4 @@ loot table, tag, lang entry and `Generated*.java` file. So you never upload the 
   an axe removes wax or scrapes off a layer of rust. (Vanilla iron blocks can't rust without a mixin, so this covers the cut iron family.)
 - Stackable layer blocks (1-8 layers, place more on top to stack) for dirt, coarse dirt, path, rooted dirt, soul sand, soul soil,
   sand, red sand and gravel. 1 block = 8 layers in the crafting grid, and back.
+- Anvils can be repaired with 4 iron ingots per damage stage (damaged -> chipped -> anvil), and a Vanilla Plus advancement tab (9 advancements)

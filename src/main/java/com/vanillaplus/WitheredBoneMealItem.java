@@ -8,7 +8,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Right-click a small flower with this to turn it into a wither rose. */
@@ -22,9 +21,9 @@ public class WitheredBoneMealItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (state.is(BlockTags.SMALL_FLOWERS) && !state.is(Blocks.WITHER_ROSE)) {
+        if (state.is(BlockTags.SMALL_FLOWERS) && !state.is(Vanilla.block("wither_rose"))) {
             if (!level.isClientSide()) {
-                level.setBlock(pos, Blocks.WITHER_ROSE.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(pos, Vanilla.block("wither_rose").defaultBlockState(), Block.UPDATE_ALL);
                 Player player = context.getPlayer();
                 if (player == null || !player.getAbilities().instabuild) {
                     context.getItemInHand().shrink(1);

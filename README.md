@@ -12,13 +12,11 @@ If the run fails, open it, copy the red error text from the "Build" step and sen
 ## Building locally (optional)
 JDK 25 + Gradle 9.2: run `gradle build`, jar appears in `build/libs/`. `gradle runClient` launches the game.
 
-## Regenerating assets
-Everything under `src/main/resources` (and `GeneratedBlocks.java`) is produced by scripts. Needs `pip install pillow`.
-Run in this order from the project root:
-    python3 tools/generate.py     # ladders, ravager tusk, copper bulb recipe
-    python3 tools/gen_stone.py    # marble + limestone families, worldgen, husk sand drop
-    python3 tools/gen_metal.py    # cut metals, metal ladders, gold/netherite doors + trapdoors
-Edit a script, re-run, commit the changed files.
+## How the repo works
+The repo only stores source: build files, hand-written Java, and the generator scripts in `tools/`.
+The GitHub workflow runs `tools/generate_all.py` before building, which creates every texture, model, recipe,
+loot table, tag, lang entry and `Generated*.java` file. So you never upload the thousands of generated files.
+(`generate_all.py` runs `generate.py`, then every `gen_*.py` alphabetically. Needs `pip install pillow` locally.)
 
 ## Included so far
 - Ladders for spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped
@@ -28,3 +26,7 @@ Edit a script, re-run, commit the changed files.
   and slabs/stairs/walls where it makes sense. Crafting + stonecutter recipes included (188 blocks total).
 - Cut iron / gold / netherite (+ slabs and stairs); ladders in iron, copper, gold, netherite;
   doors and trapdoors in gold and netherite (redstone-operated like iron). Crafting + stonecutter recipes included.
+- Slabs and stairs for dirt, coarse dirt, rooted dirt, soul sand, soul soil, sand, red sand, gravel, snow, moss,
+  mycelium, podzol, crimson and warped nylium (vanilla textures)
+- Bookshelves for every wood except oak (count as enchanting-table power, drop 3 books without Silk Touch)
+- Right-click fully grown crops to harvest + auto-replant; punching an entity with a torch sets it on fire

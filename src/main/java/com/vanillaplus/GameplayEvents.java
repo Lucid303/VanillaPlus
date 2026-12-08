@@ -130,7 +130,7 @@ public class GameplayEvents {
             } else {
                 held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
                 if (soundEvent == 0) {
-                    serverLevel.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 } else {
                     serverLevel.levelEvent(soundEvent, pos, 0);
                 }
@@ -169,7 +169,7 @@ public class GameplayEvents {
         if (result == null) return false;
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.setBlock(pos, result, Block.UPDATE_ALL);
-            serverLevel.playSound(null, pos, stripping ? SoundEvents.AXE_STRIP : SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound(null, pos, (stripping ? SoundEvents.AXE_STRIP : SoundEvents.SHOVEL_FLATTEN).value(), SoundSource.BLOCKS, 1.0F, 1.0F);
             held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         event.setCancellationResult(InteractionResult.SUCCESS);

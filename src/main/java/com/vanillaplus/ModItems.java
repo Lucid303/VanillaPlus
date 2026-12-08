@@ -54,7 +54,7 @@ public class ModItems {
                             Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8.0F),
                             Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 8.0F),
                             Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_HOE), 8.0F)),
-                            1.0F, 1))));
+                            1.0F, 1, true))));
 
     static {
         // Block items for every ladder and the wither bone block.

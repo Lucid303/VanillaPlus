@@ -5,6 +5,10 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -58,6 +62,7 @@ public class GameplayEvents {
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
+        if (handleMultitool(event, level, pos, state, player)) return;
         if (handleRust(event, level, pos, state, player)) return;
         if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return;
         if (level instanceof ServerLevel serverLevel) {
@@ -112,6 +117,10 @@ public class GameplayEvents {
                 soundEvent = 3005;
             }
         }
+        if (target == null && held.is(ItemTags.AXES)) {
+            target = GeneratedCharred.stripped(block);
+            soundEvent = 0;
+        }
         if (target == null) return false;
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.setBlock(pos, target.withPropertiesOf(state), Block.UPDATE_ALL);
@@ -120,8 +129,48 @@ public class GameplayEvents {
                 serverLevel.levelEvent(3003, pos, 0);
             } else {
                 held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-                serverLevel.levelEvent(soundEvent, pos, 0);
+                if (soundEvent == 0) {
+                    serverLevel.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+                } else {
+                    serverLevel.levelEvent(soundEvent, pos, 0);
+                }
             }
+        }
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        return true;
+    }
+
+    /** Multitool: right-click a log to strip it, or the top of a dirt-type block to flatten it into a path. */
+    private boolean handleMultitool(PlayerInteractEvent.RightClickBlock event, Level level, BlockPos pos, BlockState state, Player player) {
+        ItemStack held = player.getMainHandItem();
+        if (!held.is(ModItems.MULTITOOL.get())) return false;
+        Block block = state.getBlock();
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        BlockState result = null;
+        boolean stripping = false;
+        if (state.is(BlockTags.LOGS) && "minecraft".equals(key.getNamespace())) {
+            Identifier stripped = Identifier.withDefaultNamespace("stripped_" + key.getPath());
+            if (BuiltInRegistries.BLOCK.containsKey(stripped)) {
+                result = BuiltInRegistries.BLOCK.getValue(stripped).withPropertiesOf(state);
+                stripping = true;
+            }
+        } else if (state.is(BlockTags.LOGS)) {
+            Block charred = GeneratedCharred.stripped(block);
+            if (charred != null) {
+                result = charred.withPropertiesOf(state);
+                stripping = true;
+            }
+        } else if (event.getFace() == Direction.UP && state.is(BlockTags.DIRT)
+                && !key.getPath().equals("moss_block") && !key.getPath().equals("mud")
+                && !key.getPath().equals("muddy_mangrove_roots") && level.getBlockState(pos.above()).isAir()) {
+            result = Vanilla.block("dirt_path").defaultBlockState();
+        }
+        if (result == null) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.setBlock(pos, result, Block.UPDATE_ALL);
+            serverLevel.playSound(null, pos, stripping ? SoundEvents.AXE_STRIP : SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+            held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);

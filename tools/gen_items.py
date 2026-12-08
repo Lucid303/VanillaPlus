@@ -113,5 +113,22 @@ wj(f"{MC}/loot_table/entities/wither_skeleton.json", {"type": "minecraft:entity"
           "unenchanted_chance": 0.025, "enchanted_chance": {"type": "minecraft:linear", "base": 0.035, "per_level_above_first": 0.01}}]},
      "entries": [{"type": "minecraft:item", "name": "minecraft:wither_skeleton_skull"}]}]})
 
+# ---------- multitool ----------
+im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+HANDLE, HANDLE_D = h("7a5430"), h("4d3320")
+D1, D2, D3 = h("4fe0d6"), h("2aa8a0"), h("167a74")
+for k in range(10):                          # handle, bottom-left to upper-right
+    im.putpixel((2 + k, 13 - k), HANDLE); im.putpixel((3 + k, 13 - k), HANDLE_D)
+for (x, y) in ((9, 4), (10, 3), (11, 2), (12, 2), (13, 3), (14, 4), (14, 5), (13, 4), (12, 3), (10, 4), (11, 3)):   # pick head
+    im.putpixel((x, y), D1 if y < 4 else D2)
+for (x, y) in ((11, 5), (12, 5), (12, 6), (13, 6), (13, 7), (12, 7), (11, 6)):                                      # axe blade
+    im.putpixel((x, y), D2 if y < 6 else D3)
+for (x, y) in ((9, 6), (9, 7), (8, 7), (8, 8), (9, 8)):                                                              # shovel tip
+    im.putpixel((x, y), D3)
+im.save(f"{TEX_I}/multitool.png"); flat_item("multitool", "Multitool")
+R("multitool_crafting", {"type": "minecraft:crafting_shapeless", "category": "equipment",
+    "ingredients": ["minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:netherite_ingot"],
+    "result": {"id": N("multitool"), "count": 1}})
+
 merge_lang(lang)
 print("items: wither bone, withered bone meal, wither bone block, elytra chestplate")

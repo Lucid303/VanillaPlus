@@ -27,4 +27,5 @@ if os.path.isdir(custom):
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 shutil.copyfile(src, target); applied += 1
 print(f"applied {applied} custom textures")
+subprocess.run([sys.executable, "tools/validate.py"], check=False)
 print("all generators done")

@@ -23,6 +23,10 @@ public class VanillaPlus {
         GeneratedGlass.init();
         GeneratedRust.init();
         GeneratedLayers.init();
+        GeneratedPlants.init();
+        GeneratedBars.init();
+        GeneratedCharred.init();
+        GeneratedLanterns.init();
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         modEventBus.addListener(this::addCreative);
@@ -41,13 +45,19 @@ public class VanillaPlus {
             ModBlocks.LADDERS.values().forEach(event::accept);
             GeneratedMetal.ALL_FUNCTIONAL.forEach(event::accept);
             GeneratedWood.ALL.forEach(event::accept);
+            GeneratedLanterns.ALL.forEach(event::accept);
         }
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             GeneratedBlocks.ALL.forEach(event::accept);
             GeneratedMetal.ALL_BUILDING.forEach(event::accept);
             GeneratedGlass.ALL.forEach(event::accept);
             GeneratedRust.ALL.forEach(event::accept);
+            GeneratedBars.ALL.forEach(event::accept);
+            GeneratedCharred.ALL.forEach(event::accept);
             event.accept(ModBlocks.WITHER_BONE_BLOCK);
+        }
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(ModItems.MULTITOOL);
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ModItems.ELYTRA_CHESTPLATE);
@@ -55,6 +65,7 @@ public class VanillaPlus {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             GeneratedNatural.ALL.forEach(event::accept);
             GeneratedLayers.ALL.forEach(event::accept);
+            GeneratedPlants.ALL.forEach(event::accept);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModItems.RAVAGER_TUSK);

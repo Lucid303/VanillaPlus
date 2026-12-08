@@ -119,6 +119,8 @@ for tid, t in TYPES.items():
     sh(ids["hcut"], ["CC"], {"C": N(ids["cut"])}, 2)
     sh(ids["vtrap"], ["VVV", "VVV"], {"V": N(ids["vcut"])}, 2)
     sh(ids["htrap"], ["HHH", "HHH"], {"H": N(ids["hcut"])}, 2)
+    for src, res, cnt in ((G, ids["cut"], 4), (G, ids["framed"], 1), (N(ids["cut"]), ids["vcut"], 2), (N(ids["cut"]), ids["hcut"], 2)):
+        R(f"{res}_sawing", {"type": "minecraft:stonecutting", "ingredient": src, "result": {"id": N(res), "count": cnt}})
 
 merge_tag(f"{MC}/tags/block/trapdoors.json", trap_tags)
 merge_tag(f"{MC}/tags/item/trapdoors.json", trap_tags)

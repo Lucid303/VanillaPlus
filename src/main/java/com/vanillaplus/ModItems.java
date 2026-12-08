@@ -1,6 +1,10 @@
 package com.vanillaplus;
 
+import java.util.List;
+
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
@@ -11,6 +15,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.component.Tool;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -36,6 +41,20 @@ public class ModItems {
                     .component(DataComponents.EQUIPPABLE,
                             Equippable.builder(EquipmentSlot.CHEST).setAsset(ELYTRA_CHESTPLATE_ASSET).build())
                     .component(DataComponents.GLIDER, Unit.INSTANCE)));
+
+    /** Pickaxe + axe + shovel + hoe in one: mines all four block types at diamond-tool speed. Right-click strips logs and makes paths. */
+    public static final DeferredItem<Item> MULTITOOL = ITEMS.registerItem("multitool",
+            props -> new Item(props
+                    .component(DataComponents.MAX_STACK_SIZE, 1)
+                    .component(DataComponents.MAX_DAMAGE, 2031)
+                    .component(DataComponents.DAMAGE, 0)
+                    .component(DataComponents.TOOL, new Tool(List.of(
+                            Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)),
+                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 8.0F),
+                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8.0F),
+                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 8.0F),
+                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_HOE), 8.0F)),
+                            1.0F, 1))));
 
     static {
         // Block items for every ladder and the wither bone block.

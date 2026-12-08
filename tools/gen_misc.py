@@ -33,3 +33,12 @@ adv("rusted_iron", N("rusted_cut_iron"), "Maintenance Required", "Let cut iron r
 adv("dirt_layer", N("dirt_layer"), "Spread Thin", "Get a dirt layer", "root", [N("dirt_layer")])
 adv("elytra_chestplate", N("elytra_chestplate"), "Wings of Steel", "Craft an Elytra Chestplate", "root", [N("elytra_chestplate")], "challenge")
 print("misc: 2 anvil recipes, 10 advancements")
+
+# ---- Saw Table (the stonecutter, renamed) can also cut wood and glass ----
+wj(f"{RES}/assets/minecraft/lang/en_us.json", {"block.minecraft.stonecutter": "Saw Table", "container.stonecutter": "Saw Table"})
+WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"]
+for wd in WOODS:
+    for part, cnt in (("slab", 2), ("stairs", 1)):
+        R(f"{wd}_{part}_from_planks_sawing", {"type": "minecraft:stonecutting", "ingredient": f"minecraft:{wd}_planks",
+                                              "result": {"id": f"minecraft:{wd}_{part}", "count": cnt}})
+print("saw table: renamed + 24 sawing recipes")

@@ -41,3 +41,9 @@ loot table, tag, lang entry and `Generated*.java` file. So you never upload the 
 - Stackable layer blocks (1-8 layers, place more on top to stack) for dirt, coarse dirt, path, rooted dirt, soul sand, soul soil,
   sand, red sand and gravel. 1 block = 8 layers in the crafting grid, and back.
 - Anvils can be repaired with 4 iron ingots per damage stage (damaged -> chipped -> anvil), and a Vanilla Plus advancement tab (9 advancements)
+- Dead leaves for every tree (smoke leaves in a smoker), hay carpet, gold and netherite bars, and a charred (black, non-flammable) wood set
+  (log, stripped log, wood, stripped wood, planks, slab, stairs, fence, gate, door, trapdoor, button, pressure plate; axes strip charred logs)
+- Trades: librarians sell chiseled bookshelves, masons sell polished marble/limestone, wandering traders sell marble, limestone,
+  dead leaves, framed glass, charred planks and wither bones. The stonecutter is renamed Saw Table and also cuts planks (slabs/stairs) and glass.
+- Gold and netherite lanterns and chains (8 nuggets + torch for lanterns; nugget/ingot/nugget for chains; netherite uses scrap)
+- Multitool (diamond pickaxe + axe + shovel + hoe + netherite ingot, shapeless): mines everything at diamond speed; right-click strips logs and flattens dirt into paths.

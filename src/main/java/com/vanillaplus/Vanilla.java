@@ -14,4 +14,15 @@ public final class Vanilla {
     public static Block block(String path) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(path));
     }
+
+    /** Returns the first of the given vanilla block ids that exists (for blocks that were renamed between versions). */
+    public static Block firstOf(String... paths) {
+        for (String path : paths) {
+            Identifier id = Identifier.withDefaultNamespace(path);
+            if (BuiltInRegistries.BLOCK.containsKey(id)) {
+                return BuiltInRegistries.BLOCK.getValue(id);
+            }
+        }
+        return block(paths[0]);
+    }
 }

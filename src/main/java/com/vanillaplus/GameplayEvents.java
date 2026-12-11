@@ -13,6 +13,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -63,6 +65,7 @@ public class GameplayEvents {
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
         if (handleMultitool(event, level, pos, state, player)) return;
+        if (handleBark(event, level, pos, state, player)) return;
         if (handleRust(event, level, pos, state, player)) return;
         if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state)) return;
         if (level instanceof ServerLevel serverLevel) {
@@ -90,10 +93,17 @@ public class GameplayEvents {
         }
     }
 
-    /** Villagers follow players holding an emerald or emerald block. */
+    /** Villagers follow players holding an emerald or emerald block; mobs always drop the gear they spawn with. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof Mob mob) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (mob.hasItemInSlot(slot)) {
+                    mob.setDropChance(slot, 1.0F);
+                }
+            }
+        }
         if (event.getEntity() instanceof Villager villager) {
             villager.goalSelector.addGoal(5, new TemptGoal(villager, 0.6D,
                     stack -> stack.is(Items.EMERALD) || stack.is(Items.EMERALD_BLOCK), false));
@@ -169,11 +179,62 @@ public class GameplayEvents {
         if (result == null) return false;
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.setBlock(pos, result, Block.UPDATE_ALL);
+            if (stripping) Block.popResource(serverLevel, pos, new ItemStack(ModItems.BARK.get()));
             serverLevel.playSound(null, pos, (stripping ? SoundEvents.AXE_STRIP : SoundEvents.SHOVEL_FLATTEN).value(), SoundSource.BLOCKS, 1.0F, 1.0F);
             held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
         return true;
+    }
+
+    /** Stripping a log with an axe drops bark; right-clicking a stripped log with bark restores the original log. */
+    private boolean handleBark(PlayerInteractEvent.RightClickBlock event, Level level, BlockPos pos, BlockState state, Player player) {
+        Identifier key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        if (!"minecraft".equals(key.getNamespace()) || !state.is(BlockTags.LOGS)) return false;
+        ItemStack held = player.getMainHandItem();
+        String path = key.getPath();
+        boolean stripping;
+        Identifier targetId;
+        if (held.is(ItemTags.AXES) && !path.startsWith("stripped_")) {
+            targetId = Identifier.withDefaultNamespace("stripped_" + path);
+            stripping = true;
+        } else if (held.is(ModItems.BARK.get()) && path.startsWith("stripped_")) {
+            targetId = Identifier.withDefaultNamespace(path.substring("stripped_".length()));
+            stripping = false;
+        } else {
+            return false;
+        }
+        if (!BuiltInRegistries.BLOCK.containsKey(targetId)) return false;
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.setBlock(pos, BuiltInRegistries.BLOCK.getValue(targetId).withPropertiesOf(state), Block.UPDATE_ALL);
+            if (stripping) {
+                Block.popResource(serverLevel, pos, new ItemStack(ModItems.BARK.get()));
+                held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            } else if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+            serverLevel.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+        return true;
+    }
+
+    /** Wool muffles sound: anything that makes a noise in a wool block or right next to one is silenced. */
+    @SubscribeEvent
+    public void onLevelSound(PlayLevelSoundEvent.AtPosition event) {
+        var level = event.getLevel();
+        BlockPos pos = BlockPos.containing(event.getPosition());
+        if (level.getBlockState(pos).is(BlockTags.WOOL)) {
+            event.setCanceled(true);
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            if (level.getBlockState(pos.relative(direction)).is(BlockTags.WOOL)) {
+                event.setCanceled(true);
+                return;
+            }
+        }
     }
 }

@@ -1,5 +1,7 @@
 # Vanilla Plus (NeoForge 26.3.0.119, Minecraft 26.3)
 
+See GUIDE.md for what's in the mod and how to get it.
+
 ## Building (no local setup needed)
 1. Upload this whole folder to a GitHub repository (the `.github` folder must be included).
 2. Go to the repo's **Actions** tab. The "Build mod" workflow runs automatically on every push.
@@ -47,3 +49,12 @@ loot table, tag, lang entry and `Generated*.java` file. So you never upload the 
   dead leaves, framed glass, charred planks and wither bones. The stonecutter is renamed Saw Table and also cuts planks (slabs/stairs) and glass.
 - Gold and netherite lanterns and chains (8 nuggets + torch for lanterns; nugget/ingot/nugget for chains; netherite uses scrap)
 - Multitool (diamond pickaxe + axe + shovel + hoe + netherite ingot, shapeless): mines everything at diamond speed; right-click strips logs and flattens dirt into paths.
+- Charred logs are made by cooking any burnable log on a campfire; mobs always drop the armor/items they spawn wearing or holding
+- Turtle armor (chestplate, leggings, boots from turtle scutes), a full armadillo armor set, and wolf armor in copper, iron, gold,
+  diamond, netherite (smithing upgrade from diamond) and turtle tiers. They reuse tinted vanilla armor textures.
+- Three creative tabs (Stone & Glass, Wood & Plants, Metal & Gear) hold all the new blocks/items so the vanilla tabs stay clean
+- Pet beds: a small 1x1 cushioned bed in all 16 wool colors (3 wool + 3 planks). Decorative for now; pets don't use them yet.
+- Bark: stripping a log with an axe (or the multitool) drops bark; right-click a stripped log with bark to restore it. 3 bark craft into 3 paper.
+- Hoppers: iron (normal speed), gold (2x) and netherite (4x). The copper filter hopper isn't done (it needs a custom menu).
+- Calcite, smooth basalt and end stone now also get the full variant set (rough, cobbled, bricks, tiles, pillar, chiseled, cut, polished, mossy/cracked)
+- Wool muffles sound: noises made inside or right next to a wool block (pistons, doors, note blocks...) are silenced, for silent redstone builds

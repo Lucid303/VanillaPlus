@@ -130,5 +130,17 @@ R("multitool_crafting", {"type": "minecraft:crafting_shapeless", "category": "eq
     "ingredients": ["minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:netherite_ingot"],
     "result": {"id": N("multitool"), "count": 1}})
 
+# ---------- bark ----------
+r = rnd("bark"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+BK, BK_D, BK_L = h("6b4a2b"), h("45301c"), h("8a6540")
+for (cx, cy, w_, h_) in ((2, 3, 6, 9), (8, 2, 5, 8), (6, 8, 7, 6)):          # three curled bark pieces
+    for y in range(cy, cy + h_):
+        for x in range(cx, cx + w_):
+            c = BK_L if x == cx else BK_D if (x == cx + w_ - 1 or y == cy + h_ - 1) else r.choice((BK, BK, BK_D))
+            im.putpixel((x, y), c)
+im.save(f"{TEX_I}/bark.png"); flat_item("bark", "Bark")
+R("paper_from_bark", {"type": "minecraft:crafting_shaped", "category": "misc", "key": {"B": N("bark")}, "pattern": ["BBB"],
+                      "result": {"id": "minecraft:paper", "count": 3}})
+
 merge_lang(lang)
 print("items: wither bone, withered bone meal, wither bone block, elytra chestplate")

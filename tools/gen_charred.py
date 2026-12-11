@@ -228,6 +228,10 @@ sh("charred_fence_gate", ["SPS", "SPS"], {"P": N("charred_planks"), "S": "minecr
 sh("charred_door", ["PP", "PP", "PP"], PL, 3); sh("charred_trapdoor", ["PPP", "PPP"], PL, 2); sh("charred_pressure_plate", ["PP"], PL, 1)
 R("charred_button_crafting", {"type": "minecraft:crafting_shapeless", "category": "redstone", "ingredients": [N("charred_planks")], "result": {"id": N("charred_button"), "count": 1}})
 
+# charred logs come from cooking logs over a campfire
+R("charred_log_campfire_cooking", {"type": "minecraft:campfire_cooking", "category": "blocks", "ingredient": "#minecraft:logs_that_burn",
+                                   "result": {"id": N("charred_log")}, "experience": 0.15, "cookingtime": 600})
+
 # tags (block + item)
 M = f"{MC}/tags"
 wj(f"{DATA}/tags/block/charred_logs.json", {"values": tags["logs"]}); wj(f"{DATA}/tags/item/charred_logs.json", {"values": tags["logs"]})

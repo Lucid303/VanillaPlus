@@ -42,3 +42,8 @@ for wd in WOODS:
         R(f"{wd}_{part}_from_planks_sawing", {"type": "minecraft:stonecutting", "ingredient": f"minecraft:{wd}_planks",
                                               "result": {"id": f"minecraft:{wd}_{part}", "count": cnt}})
 print("saw table: renamed + 24 sawing recipes")
+
+# ---- creative tab names ----
+merge_lang({"itemGroup.vanillaplus.stone": "Vanilla Plus: Stone & Glass",
+            "itemGroup.vanillaplus.wood": "Vanilla Plus: Wood & Plants",
+            "itemGroup.vanillaplus.metal": "Vanilla Plus: Metal & Gear"})

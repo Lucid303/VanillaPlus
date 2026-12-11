@@ -30,6 +30,9 @@ STONES = {
     "deepslate":  dict(name="Deepslate",  base="minecraft:deepslate",  pal=P("2c2c30", "38383d", "47474c", "57575c", "67676c"), face="villager", map="DEEPSLATE"),
     "tuff":       dict(name="Tuff",       base="minecraft:tuff",       pal=P("4f5348", "5f6358", "6e7266", "7e8276", "8e9286"), face="blaze",    map="TERRACOTTA_GRAY"),
     "blackstone": dict(name="Blackstone", base="minecraft:blackstone", pal=P("1b171c", "262126", "312b32", "3d363e", "4a424b"), face="piglin",   map="COLOR_BLACK"),
+    "calcite":    dict(name="Calcite",    base="minecraft:calcite",    pal=P("c7c4b8", "d8d5ca", "e8e6dd", "f2f0e9", "fbfaf6"), face="creeper",  map="TERRACOTTA_WHITE"),
+    "smooth_basalt": dict(name="Smooth Basalt", base="minecraft:smooth_basalt", pal=P("232226", "2b2a2f", "343338", "3e3d42", "49484e"), face="skeleton", map="COLOR_BLACK"),
+    "end_stone":  dict(name="End Stone",  base="minecraft:end_stone",  pal=P("c9c7a0", "d6d4ab", "e2e0b4", "ece8c0", "f4f1cb"), face="spider",   map="SAND"),
     "netherrack": dict(name="Netherrack", base="minecraft:netherrack", pal=P("5a2323", "6c2b2b", "7e3434", "914040", "a44c4c"), face="ghast",    map="NETHER"),
 }
 SHAPES = ["rough", "cobbled", "large_bricks", "small_bricks", "tiles", "pillar", "chiseled", "cut", "polished"]

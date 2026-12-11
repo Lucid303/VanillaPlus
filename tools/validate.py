@@ -42,7 +42,7 @@ for f in glob.glob(f"{A}/models/**/*.json", recursive=True):
 java = "".join(open(f).read() for f in glob.glob("src/main/java/com/vanillaplus/*.java"))
 blocks = set(re.findall(r'(?:add|addBlockOnly|registerBlock)\(\s*"([a-z0-9_]+)"', java))
 blocks |= {f"{w}_ladder" for w in re.findall(r'"([a-z_]+)"', re.search(r"WOODS = List\.of\((.*?)\);", java, re.S).group(1))}
-items = set(re.findall(r'(?:registerItem|registerSimpleItem)\(\s*"([a-z0-9_]+)"', java))
+items = set(re.findall(r'(?:registerItem|registerSimpleItem|reg)\(\s*"([a-z0-9_]+)"', java))
 lang = json.load(open(f"{A}/lang/en_us.json"))
 for b in sorted(blocks):
     for what, p in (("blockstate", f"{A}/blockstates/{b}.json"), ("item definition", f"{A}/items/{b}.json"), ("loot table", f"{D}/loot_table/blocks/{b}.json")):

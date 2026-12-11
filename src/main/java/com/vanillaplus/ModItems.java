@@ -24,6 +24,8 @@ public class ModItems {
 
     public static final DeferredItem<Item> RAVAGER_TUSK = ITEMS.registerSimpleItem("ravager_tusk");
     public static final DeferredItem<Item> WITHER_BONE = ITEMS.registerSimpleItem("wither_bone");
+    /** Dropped when a log is stripped with an axe; right-click a stripped log with it to put the bark back. */
+    public static final DeferredItem<Item> BARK = ITEMS.registerSimpleItem("bark");
     public static final DeferredItem<WitheredBoneMealItem> WITHERED_BONE_MEAL =
             ITEMS.registerItem("withered_bone_meal", WitheredBoneMealItem::new);
 

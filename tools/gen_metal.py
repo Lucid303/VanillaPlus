@@ -46,7 +46,7 @@ def ladder(base):
             img.putpixel((x, r0), ul); img.putpixel((x, r0+1), ud)
     return img
 
-def noise(r, pal, w_=(0, .1, .8, .1, 0)):
+def noise(r, pal, w_=(0, .035, .93, .035, 0)):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16): im.putpixel((x, y), r.choices(pal, w_)[0])

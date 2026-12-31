@@ -11,15 +11,28 @@ LEAVES = {  # id: (display, dead colour)
 lang, java = {}, []
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True)
 
+def _noise(r, g):
+    grid = [[r.random() for _ in range(g)] for _ in range(g)]
+    out = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            fx, fy = x * g / 16.0, y * g / 16.0; x0, y0 = int(fx), int(fy); tx, ty = fx - x0, fy - y0
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a, b_ = grid[y0 % g][x0 % g], grid[y0 % g][(x0 + 1) % g]
+            c, d = grid[(y0 + 1) % g][x0 % g], grid[(y0 + 1) % g][(x0 + 1) % g]
+            out[y][x] = (a * (1 - tx) + b_ * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+    return out
+
 def dead_leaves(base, r):
+    """Clumpy leaf texture like vanilla leaves: light and dark clusters with small see-through gaps."""
+    n1, n2 = _noise(r, 4), _noise(r, 8)
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            if r.random() < .13: im.putpixel((x, y), (0, 0, 0, 0)); continue
-            im.putpixel((x, y), shade(base, r.choice((.7, .85, 1.0, 1.0, 1.15))))
-    for _ in range(14):  # leaf veins / darker flecks
-        x, y = r.randint(0, 15), r.randint(0, 15)
-        if im.getpixel((x, y))[3]: im.putpixel((x, y), shade(base, .55))
+            v = .55 * n1[y][x] + .45 * n2[y][x] + r.uniform(-.12, .12)
+            if v > .8 and r.random() < .75: im.putpixel((x, y), (0, 0, 0, 0)); continue
+            k = .62 if v < .3 else .8 if v < .45 else 1.0 if v < .62 else 1.18
+            im.putpixel((x, y), shade(base, k))
     return im
 
 for tree, (name, col) in LEAVES.items():

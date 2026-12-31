@@ -70,106 +70,140 @@ def speck(r, pal, wts):
             im.putpixel((x, y), r.choices(pal, wts)[0])
     return im
 
+def fnoise(r, gx, gy):
+    """Tileable value noise on 16x16: random grid gx*gy, smoothly interpolated. Values 0..1."""
+    grid = [[r.random() for _ in range(gx)] for _ in range(gy)]
+    out = [[0.0] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            fx, fy = x * gx / 16.0, y * gy / 16.0
+            x0, y0 = int(fx), int(fy); tx, ty = fx - x0, fy - y0
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a = grid[y0 % gy][x0 % gx]; b = grid[y0 % gy][(x0 + 1) % gx]
+            c = grid[(y0 + 1) % gy][x0 % gx]; d = grid[(y0 + 1) % gy][(x0 + 1) % gx]
+            out[y][x] = (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+    return out
+
+def field(r, gx=4, gy=4, jitter=.2):
+    f1, f2 = fnoise(r, gx, gy), fnoise(r, gx * 2, gy * 2)
+    return [[min(1, max(0, .62 * f1[y][x] + .38 * f2[y][x] + r.uniform(-jitter, jitter))) for x in range(16)] for y in range(16)]
+
+def quant(v, pal, lo=1, hi=3):
+    """Map 0..1 to a palette index in [lo, hi], keeping the extremes rare."""
+    n = hi - lo + 1
+    i = lo + min(n - 1, int(v * n))
+    if v < .06 and lo > 0: i = lo - 1
+    elif v > .94 and hi < len(pal) - 1: i = hi + 1
+    return pal[i]
+
+def grain(r, pal, gx=4, gy=4, lo=1, hi=3, jitter=.2):
+    f = field(r, gx, gy, jitter)
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16): im.putpixel((x, y), quant(f[y][x], pal, lo, hi))
+    return im
+
 # ---------------------------------------------------------------- textures
 def tex_natural(r, stone, pal):
     if stone == "marble":
-        im = speck(r, pal, (0.02, 0.12, 0.5, 0.3, 0.06))
-        for _ in range(3):  # veins
+        im = grain(r, pal, 4, 4, 2, 3, .14)
+        for _ in range(2):  # thin veins running diagonally
             x, y = r.randint(0, 15), r.randint(0, 15)
-            for _ in range(14):
-                im.putpixel((x % 16, y % 16), pal[0] if r.random() < .7 else pal[1])
-                x += r.choice((1, 1, 0, 1)); y += r.choice((1, 0, 1, 1))
+            for _ in range(r.randint(10, 15)):
+                im.putpixel((x % 16, y % 16), pal[1])
+                if r.random() < .5: im.putpixel(((x + 1) % 16, y % 16), pal[2])
+                x += 1; y += r.choice((0, 1, 1))
         return im
-    im = speck(r, pal, (0.03, 0.15, 0.5, 0.25, 0.07))  # strata
-    for y in (2, 6, 10, 13):
-        for x in range(16):
-            if r.random() < .7: im.putpixel((x, y), pal[1])
-            if r.random() < .35: im.putpixel((x, (y+1) % 16), pal[3])
-    return im
+    return grain(r, pal, 2, 4, 1, 3, .22)  # stretched horizontally: slight strata
 
 def polished(r, pal):
-    im = speck(r, pal, (0, .08, .84, .08, 0))
-    for i in range(16):
-        im.putpixel((i, 0), pal[3]); im.putpixel((0, i), pal[3])
-        im.putpixel((i, 15), pal[1]); im.putpixel((15, i), pal[1])
-    return im
+    return grain(r, pal, 4, 4, 2, 3, .16)
 
 def cobble(r, pal, mortar):
-    pts = [(r.uniform(0, 16), r.uniform(0, 16)) for _ in range(8)]
-    cols = [r.choice(pal[1:4]) for _ in pts]
+    pts = [(r.uniform(0, 16), r.uniform(0, 16)) for _ in range(10)]
+    tone = [r.uniform(.25, .85) for _ in pts]
+    f = field(r, 4, 4, .1)
     def dist(x, y, p):
-        return min(math.hypot(x+.5-(p[0]+dx), y+.5-(p[1]+dy)) for dx in (-16, 0, 16) for dy in (-16, 0, 16))
+        return min((math.hypot(x+.5-(p[0]+dx), y+.5-(p[1]+dy)), dx, dy) for dx in (-16, 0, 16) for dy in (-16, 0, 16))
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            ds = sorted((dist(x, y, p), i) for i, p in enumerate(pts))
+            ds = sorted((dist(x, y, p)[0], i) for i, p in enumerate(pts))
             (d1, i1), (d2, _) = ds[0], ds[1]
-            if d2 - d1 < 1.3:
-                im.putpixel((x, y), mortar)
+            gap = d2 - d1
+            if gap < 1.0:
+                im.putpixel((x, y), darker(pal[1], .8))
             else:
-                c = cols[i1]
-                if r.random() < .2: c = pal[min(4, max(0, pal.index(c) + r.choice((-1, 1))))]
+                v = min(1, max(0, tone[i1] * .55 + f[y][x] * .45))
+                c = quant(v, pal, 1, 3)
+                p = pts[i1]
+                # light rim toward the upper-left of each stone, shaded toward the lower-right
+                if gap < 2.4:
+                    if x + .5 < p[0] % 16 + 0.5 and y + .5 < p[1] % 16 + 0.5: c = pal[min(4, pal.index(c) + 1)]
+                    elif x + .5 > p[0] % 16 + 0.5 and y + .5 > p[1] % 16 + 0.5: c = pal[max(0, pal.index(c) - 1)]
                 im.putpixel((x, y), c)
     return im
 
 def bricks(r, pal, rh, bw, stag, mortar):
-    im = Image.new("RGBA", (16, 16)); cache = {}
+    f = field(r, 4, 4, .1); im = Image.new("RGBA", (16, 16)); cache = {}
     for y in range(16):
         row = y // rh
         for x in range(16):
             xs = (x + (stag if row % 2 else 0)) % 16
-            if y % rh == rh-1 or xs % bw == bw-1:
+            if y % rh == rh - 1 or xs % bw == bw - 1:
                 im.putpixel((x, y), mortar); continue
             key = (row, xs // bw)
-            if key not in cache: cache[key] = r.choice(pal[1:4])
-            c = cache[key]
-            if y % rh == 0 and r.random() < .5: c = pal[min(4, pal.index(c) + 1)]
-            elif r.random() < .12: c = pal[max(0, pal.index(c) - 1)]
+            if key not in cache: cache[key] = r.uniform(.2, .8)
+            v = min(1, max(0, cache[key] * .5 + f[y][x] * .5))
+            c = quant(v, pal, 1, 3)
+            if y % rh == 0 and rh >= 6: c = pal[min(4, pal.index(c) + 1)]       # lit top edge
             im.putpixel((x, y), c)
     return im
 
 def tiles(r, pal, mortar):
-    im = Image.new("RGBA", (16, 16)); cache = {}
+    f = field(r, 4, 4, .1); im = Image.new("RGBA", (16, 16)); cache = {}
     for y in range(16):
         for x in range(16):
             tx, ty = x % 8, y % 8
             if tx == 7 or ty == 7:
                 im.putpixel((x, y), mortar); continue
             key = (x // 8, y // 8)
-            if key not in cache: cache[key] = r.choice(pal[1:4])
-            c = cache[key]
+            if key not in cache: cache[key] = r.uniform(.25, .75)
+            v = min(1, max(0, cache[key] * .55 + f[y][x] * .45))
+            c = quant(v, pal, 1, 3)
             if tx == 0 or ty == 0: c = pal[min(4, pal.index(c) + 1)]
-            elif r.random() < .15: c = pal[max(0, pal.index(c) - 1)]
             im.putpixel((x, y), c)
     return im
 
 def pillar_side(r, pal):
-    im = speck(r, pal, (0, .06, .88, .06, 0))
+    im = grain(r, pal, 2, 2, 2, 3, .12)
     for y in range(16):
         for x in (0, 5, 10):
-            im.putpixel((x, y), pal[1]); im.putpixel(((x+1) % 16, y), pal[3])
+            im.putpixel((x, y), pal[1]); im.putpixel(((x + 1) % 16, y), pal[3])
     return im
 
 def pillar_end(r, pal):
     im = polished(r, pal)
-    for i in range(2, 14):
-        for p in ((i, 2), (i, 13), (2, i), (13, i)): im.putpixel(p, pal[1])
+    for i in range(1, 15):
+        for p in ((i, 1), (i, 14), (1, i), (14, i)): im.putpixel(p, pal[1])
     return im
 
 def chiseled(r, pal, face):
     im = polished(r, pal)
-    for i in range(1, 15):
-        for p in ((i, 1), (i, 14), (1, i), (14, i)): im.putpixel(p, pal[1])
+    for i in range(16):
+        for p in ((i, 0), (0, i)): im.putpixel(p, pal[3])
+        for p in ((i, 15), (15, i)): im.putpixel(p, pal[1])
+    for i in range(2, 14):
+        for p in ((i, 2), (i, 13), (2, i), (13, i)): im.putpixel(p, pal[1])
     for fy, row in enumerate(FACES[face]):
         for fx, ch in enumerate(row):
             if ch == "X": im.putpixel((4+fx, 4+fy), pal[0])
     return im
 
 def cut_side(r, pal):
-    im = speck(r, pal, (0, .08, .84, .08, 0))
+    im = grain(r, pal, 3, 3, 2, 3, .12)
     for x in range(16):
         im.putpixel((x, 7), pal[1]); im.putpixel((x, 8), pal[3])
-        im.putpixel((x, 0), pal[3]); im.putpixel((x, 15), pal[1])
     return im
 
 def mossy(im, r):
@@ -193,8 +227,8 @@ def cracked(im, r):
     return out
 
 def shape_tex(stone, shape):
-    S = STONES[stone]; pal = S["pal"]; r = rnd(f"{stone}-{shape}"); mortar = darker(pal[0], .8)
-    if shape == "rough":        return speck(r, pal, (.18, .22, .2, .24, .16)), None
+    S = STONES[stone]; pal = S["pal"]; r = rnd(f"{stone}-{shape}"); mortar = darker(pal[0], .92)
+    if shape == "rough":        return grain(r, pal, 8, 8, 0, 4, .22), None
     if shape == "cobbled":      return cobble(r, pal, mortar), None
     if shape == "large_bricks": return bricks(r, pal, 8, 8, 4, mortar), None
     if shape == "small_bricks": return bricks(r, pal, 4, 8, 4, mortar), None

@@ -86,3 +86,6 @@ Copper filter hopper, pet behavior (sleeping/respawn at pet beds, per-animal sad
 
 ## Added in update 31
 - **Gold trim**: wearing any armor piece with a gold trim makes piglins stop targeting you (same effect as wearing gold armor).
+
+## Update 32: textures
+All stone-type textures (rough, cobbled, bricks, tiles, polished, pillar, chiseled, cut), dead leaves and metal blocks were redrawn to match vanilla's look: soft clustered shading instead of random speckle, lighter mortar, and bevelled edges.

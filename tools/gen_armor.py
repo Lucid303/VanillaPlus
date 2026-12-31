@@ -26,7 +26,7 @@ _VI = {"helmet": "iron_helmet", "chestplate": "iron_chestplate", "leggings": "ir
 def icon(kind, base):
     t = vanilla.tex(_VI[kind], "item")
     if t is not None:
-        return vanilla.retone(t, tuple(int(base[i:i+2], 16) for i in (0, 2, 4)), 1.0)
+        return vanilla.metal_tone(t, base)
     return _icon_old(kind, base)
 
 def _icon_old(kind, base):

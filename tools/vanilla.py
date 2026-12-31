@@ -98,3 +98,42 @@ def tint(tpl, src, dst):
     return out
 
 def hexrgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+import bisect
+
+def ramp_map(tpl, ref, pred=None):
+    """Recolour tpl using the colour ramp of vanilla texture ref: each pixel gets the ref colour at the same brightness rank.
+    This keeps vanilla's hue shifts (e.g. orange shadows -> pale yellow highlights on gold). pred(pixel) limits which pixels change."""
+    refpx = sorted((p[:3] for p in ref.getdata() if p[3] > 0), key=lum)
+    sel = [p for p in tpl.getdata() if p[3] > 0 and (pred is None or pred(p))]
+    if not refpx or not sel: return tpl
+    tl = sorted(lum(p) for p in sel)
+    out = tpl.copy(); n = len(tl)
+    for y in range(tpl.size[1]):
+        for x in range(tpl.size[0]):
+            p = tpl.getpixel((x, y))
+            if p[3] == 0 or (pred is not None and not pred(p)): continue
+            l = lum(p)
+            rank = (bisect.bisect_left(tl, l) + bisect.bisect_right(tl, l)) / 2.0 / n
+            c = refpx[min(len(refpx) - 1, int(rank * len(refpx)))]
+            out.putpixel((x, y), (c[0], c[1], c[2], p[3]))
+    return out
+
+_METAL_REFS = ("iron_block", "gold_block", "copper_block", "netherite_block")
+
+def metal_ref(base_hex):
+    """The vanilla metal block whose colour is closest to base_hex, or None if none is close."""
+    b = hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3])
+    best, bd = None, 1e9
+    for name in _METAL_REFS:
+        t = tex(name)
+        if t is None: continue
+        m = median_color(t)
+        d = sum(abs(b[i] - m[i]) for i in range(3))
+        if d < bd: best, bd = t, d
+    return best if bd < 140 else None
+
+def metal_tone(tpl, base_hex, pred=None, fallback_contrast=1.0):
+    ref = metal_ref(base_hex)
+    if ref is not None: return ramp_map(tpl, ref, pred)
+    return retone(tpl, hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3]), fallback_contrast)

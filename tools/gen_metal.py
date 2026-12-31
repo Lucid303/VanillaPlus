@@ -50,7 +50,7 @@ def _old_ladder(base):
 
 def ladder(base):
     t = vanilla.tex("ladder")
-    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_ladder(base)
+    return vanilla.metal_tone(t, base) if t is not None else _old_ladder(base)
 
 def noise(r, pal, w_=(0, .035, .93, .035, 0)):
     im = Image.new("RGBA", (16, 16))
@@ -71,7 +71,7 @@ def _old_cut_tex(r, pal):
 
 def cut_tex(r, pal):
     t = vanilla.tex("cut_copper")
-    return vanilla.retone(t, pal[2][:3], .9) if t is not None else _old_cut_tex(r, pal)
+    return vanilla.metal_tone(t, pal[2][:3]) if t is not None else _old_cut_tex(r, pal)
 
 def _old_door_top(r, pal):
     im = noise(r, pal)
@@ -86,7 +86,7 @@ def _old_door_top(r, pal):
 
 def door_top(r, pal):
     t = vanilla.tex("iron_door_top")
-    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_top(r, pal)
+    return vanilla.metal_tone(t, pal[2][:3]) if t is not None else _old_door_top(r, pal)
 
 def _old_door_bottom(r, pal):
     im = noise(r, pal)
@@ -100,7 +100,7 @@ def _old_door_bottom(r, pal):
 
 def door_bottom(r, pal):
     t = vanilla.tex("iron_door_bottom")
-    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_bottom(r, pal)
+    return vanilla.metal_tone(t, pal[2][:3]) if t is not None else _old_door_bottom(r, pal)
 
 def _old_door_item(r, pal):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -119,7 +119,7 @@ def _old_door_item(r, pal):
 
 def door_item(r, pal):
     t = vanilla.tex("iron_door", "item")
-    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_item(r, pal)
+    return vanilla.metal_tone(t, pal[2][:3]) if t is not None else _old_door_item(r, pal)
 
 def _old_trapdoor_tex(r, pal):
     im = noise(r, pal)
@@ -134,7 +134,7 @@ def _old_trapdoor_tex(r, pal):
 
 def trapdoor_tex(r, pal):
     t = vanilla.tex("iron_trapdoor")
-    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_trapdoor_tex(r, pal)
+    return vanilla.metal_tone(t, pal[2][:3]) if t is not None else _old_trapdoor_tex(r, pal)
 
 # ---------------------------------------------------------------- bookkeeping
 lang, tags = {}, {"pickaxe": [], "climbable": [], "doors": [], "trapdoors": [], "slabs": [], "stairs": [],

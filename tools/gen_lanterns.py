@@ -35,6 +35,9 @@ def _old_lantern_tex(base, glow, r):
 
 def _metal_retone(t, base):
     """Recolour only the grey metal parts of a lantern texture (leave the flame alone)."""
+    ref = vanilla.metal_ref(base)
+    if ref is not None:
+        return vanilla.ramp_map(t, ref, lambda p: (max(p[:3]) - min(p[:3])) < 40)
     mid = vanilla.hexrgb(base)
     metal = [p for p in t.getdata() if p[3] > 0 and (max(p[:3]) - min(p[:3])) < 40]
     if not metal: return t
@@ -85,7 +88,7 @@ def _old_chain_tex(base, r):
 
 def chain_tex(base, r):
     t = vanilla.tex("iron_chain")
-    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_chain_tex(base, r)
+    return vanilla.metal_tone(t, base) if t is not None else _old_chain_tex(base, r)
 
 def _old_chain_item(base):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -100,7 +103,7 @@ def _old_chain_item(base):
 
 def chain_item(base):
     t = vanilla.tex("iron_chain", "item")
-    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_chain_item(base)
+    return vanilla.metal_tone(t, base) if t is not None else _old_chain_item(base)
 
 def box(frm, to, uv_side, uv_cap):
     face = lambda uv: {"uv": uv, "texture": "#lantern"}

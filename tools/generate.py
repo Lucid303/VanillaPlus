@@ -13,6 +13,7 @@ MC_DATA = f"{RES}/data/minecraft"
 
 # wood id -> (display name, mid plank tone, planks item id)
 WOODS = {
+    "oak":      ("Oak",      "af8f55", "minecraft:oak_planks"),
     "spruce":   ("Spruce",   "7d5c35", "minecraft:spruce_planks"),
     "birch":    ("Birch",    "a8975f", "minecraft:birch_planks"),
     "jungle":   ("Jungle",   "a97b57", "minecraft:jungle_planks"),
@@ -151,6 +152,16 @@ wj(f"{MC_DATA}/recipe/copper_bulb.json", {
     "type": "minecraft:crafting_shapeless", "category": "redstone",
     "ingredients": ["minecraft:copper_ingot"]*4 + ["minecraft:redstone"],
     "result": {"id": "minecraft:copper_bulb", "count": 1}})
+
+# --- every wood (oak included) has its own ladder/barrel/jukebox/bookshelf: the vanilla recipes now craft the oak versions ---
+_o = lambda n: f"{MOD}:{n}"
+for rid, body in {
+    "ladder":    {"key": {"S": "minecraft:stick", "P": "minecraft:oak_planks"}, "pattern": ["S S", "SPS", "S S"], "result": {"id": _o("oak_ladder"), "count": 3}},
+    "barrel":    {"key": {"P": "minecraft:oak_planks", "S": "minecraft:oak_slab"}, "pattern": ["PSP", "P P", "PSP"], "result": {"id": _o("oak_barrel"), "count": 1}},
+    "jukebox":   {"key": {"P": "minecraft:oak_planks", "D": "minecraft:diamond"}, "pattern": ["PPP", "PDP", "PPP"], "result": {"id": _o("oak_jukebox"), "count": 1}},
+    "bookshelf": {"key": {"P": "minecraft:oak_planks", "B": "minecraft:book"}, "pattern": ["PPP", "BBB", "PPP"], "result": {"id": _o("oak_bookshelf"), "count": 1}},
+}.items():
+    wj(f"{MC_DATA}/recipe/{rid}.json", dict({"type": "minecraft:crafting_shaped", "category": "misc"}, **body))
 
 # --- Tags + lang ---
 merge_tag(f"{MC_DATA}/tags/block/climbable.json", climbable)

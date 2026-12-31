@@ -100,3 +100,11 @@ Metal textures (gold, iron, copper, netherite) are recoloured with the colour ra
 - Dead leaves use their own tree's leaf texture in brown, with no flowers. Deep mud is darker than mud. Charred wood has no orange pixels and is 50% darker.
 - New elytra chestplate and multitool icons; turtle and armadillo armor use the real scute colours; gold and netherite bars, chains, lanterns and hoppers keep vanilla iron's darker tones.
 
+## Update 36
+- Oak now has its own ladder, bookshelf, barrel and jukebox like every other wood. The vanilla versions are hidden from the creative tabs and their crafting recipes make the oak versions (blocks already in generated structures stay vanilla).
+- Iron hopper uses the vanilla hopper textures, so both look identical.
+- Elytra chestplates now exist for every chestplate type (leather, chainmail, copper, iron, gold, diamond, netherite). Each is crafted from that chestplate + elytra + phantom membranes, echo shards and a nether star. The icon shows the chestplate in front with the elytra wings behind.
+- New pies: apple, prickly pear, glow berry, melon and chorus fruit (sweet berry pie already existed).
+- Rusting iron stages are now named like copper: Cut, Exposed, Weathered, Oxidized.
+- Dead leaves are solid brown with no see-through holes. Netherite bars are darker, gold small parts brighter.
+

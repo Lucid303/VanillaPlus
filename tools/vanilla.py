@@ -124,6 +124,7 @@ _METAL_REFS = ("iron_block", "gold_block", "copper_block", "netherite_block")
 def metal_ref(base_hex):
     """The vanilla metal block whose colour is closest to base_hex, or None if none is close."""
     b = hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3])
+    if max(b) - min(b) < 20 and lum(b) >= 100: return tex("iron_block")   # light greys are iron
     best, bd = None, 1e9
     for name in _METAL_REFS:
         t = tex(name)
@@ -131,16 +132,19 @@ def metal_ref(base_hex):
         m = median_color(t)
         d = sum(abs(b[i] - m[i]) for i in range(3))
         if d < bd: best, bd = t, d
-    return best if bd < 60 else None
+    return best if bd < 85 else None
 
 def metal_tone(tpl, base_hex, pred=None, fallback_contrast=1.0, absolute=False):
     ref = metal_ref(base_hex)
     if ref is not None:
-        return ramp_lum(tpl, ref, pred) if absolute else ramp_map(tpl, ref, pred)
+        if absolute:
+            if ref is tex("iron_block"): return tpl      # the vanilla iron items are the template itself
+            return ramp_lum(tpl, ref, pred, scale0=1.9 if ref is tex("gold_block") else 1.0)
+        return ramp_map(tpl, ref, pred)
     return retone(tpl, hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3]), fallback_contrast)
 
 
-def ramp_lum(tpl, ref, pred=None, normalize=False):
+def ramp_lum(tpl, ref, pred=None, normalize=False, scale0=1.0):
     """Recolour tpl with the colour ramp of ref, matching by brightness (not rank).
     normalize=True first scales the template so its median brightness equals the ref's (hue from ref, contrast from tpl).
     Brightness beyond the ref's range is extrapolated by scaling the nearest end colour."""
@@ -148,7 +152,7 @@ def ramp_lum(tpl, ref, pred=None, normalize=False):
     sel = [p for p in tpl.getdata() if p[3] > 0 and (pred is None or pred(p))]
     if not refpx or not sel: return tpl
     ls = [q[0] for q in refpx]
-    scale = 1.0
+    scale = scale0
     if normalize:
         tm = sorted(lum(p) for p in sel)[len(sel) // 2]
         scale = ls[len(ls) // 2] / max(1.0, tm)
@@ -161,7 +165,7 @@ def ramp_lum(tpl, ref, pred=None, normalize=False):
             if l < ls[0]:
                 c = refpx[0][1]; f = l / max(1.0, ls[0])
             elif l > ls[-1]:
-                c = refpx[-1][1]; f = l / max(1.0, ls[-1])
+                c = refpx[-1][1]; f = min(1.12, l / max(1.0, ls[-1]))
             else:
                 i = bisect.bisect_left(ls, l); i = min(i, len(ls) - 1)
                 if i > 0 and abs(ls[i - 1] - l) < abs(ls[i] - l): i -= 1
@@ -176,3 +180,20 @@ def wood_tone(tpl, wood):
     ref = tex(f"{wood}_planks")
     if ref is None or tpl is None: return None
     return ramp_lum(tpl, ref, _woodlike, True)
+
+
+def gain(im, g, pred=None):
+    """Multiply the brightness of (selected) pixels by g."""
+    out = im.copy()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            p = im.getpixel((x, y))
+            if p[3] == 0 or (pred is not None and not pred(p)): continue
+            out.putpixel((x, y), (min(255, int(p[0] * g)), min(255, int(p[1] * g)), min(255, int(p[2] * g)), p[3]))
+    return out
+
+def ramp_image(colors):
+    """A 1-row image holding a colour ramp, for ramp_map."""
+    im = Image.new("RGBA", (len(colors), 1))
+    for i, c in enumerate(colors): im.putpixel((i, 0), tuple(c[:3]) + (255,))
+    return im

@@ -39,10 +39,25 @@ def dead_leaves(base, r):
             im.putpixel((x, y), shade(base, k))
     return im
 
+def _brown_ramp(col):
+    b = tuple(int(col[i:i+2], 16) for i in (0, 2, 4)); hi = (196, 160, 104)
+    steps = []
+    for k in range(12):
+        f = k / 11.0
+        if f < .5: c = tuple(int(v * (.38 + .62 * f / .5)) for v in b)
+        else: c = tuple(int(v + (h_ - v) * ((f - .5) / .5) * .55) for v, h_ in zip(b, hi))
+        steps.append(c)
+    return vanilla.ramp_image(steps)
+
 def _dead(col, r, tree="oak"):
     t = vanilla.tex(TPL.get(tree, f"{tree}_leaves"))
     if t is None: return dead_leaves(col, r)
-    return vanilla.retone(t, tuple(int(col[i:i+2], 16) for i in (0, 2, 4)), 1.0)
+    out = vanilla.ramp_map(t, _brown_ramp(col))
+    dark = tuple(int(c * .55) for c in tuple(int(col[i:i+2], 16) for i in (0, 2, 4))) + (255,)
+    for y in range(16):          # no see-through holes: the gaps become deep brown shadow
+        for x in range(16):
+            if out.getpixel((x, y))[3] < 255: out.putpixel((x, y), dark)
+    return out
 
 for tree, (name, col) in LEAVES.items():
     i = f"dead_{tree}_leaves"
@@ -146,20 +161,23 @@ R("copper_bulb_from_block", {"type": "minecraft:crafting_shapeless", "category":
     "ingredients": ["minecraft:copper_block"] + ["minecraft:redstone"] * 4, "result": {"id": "minecraft:copper_bulb", "count": 4}})
 
 # ---- sweet berry pie ----
-r = rnd("sweet_berry_pie"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-for y in range(16):
-    for x in range(16):
-        d = ((x - 7.5) / 7.0) ** 2 + ((y - 9) / 4.5) ** 2
-        if d <= 1: im.putpixel((x, y), shade("c98a4b" if d > .6 else "8e1f3a", r.choice((.85, 1.0, 1.1))))
-for p_ in ((6, 8), (9, 9), (7, 11), (10, 7), (5, 10)): im.putpixel(p_, (200, 60, 90, 255))
-_t = vanilla.tex("pumpkin_pie", "item")
-if _t is not None: im = vanilla.tint(_t, vanilla.median_color(_t), (150, 44, 78))
-im.save(f"{ASSETS}/textures/item/sweet_berry_pie.png")
-wj(f"{ASSETS}/models/item/sweet_berry_pie.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/sweet_berry_pie"}})
-item_def("sweet_berry_pie", f"{MOD}:item/sweet_berry_pie"); lang[f"item.{MOD}.sweet_berry_pie"] = "Sweet Berry Pie"
-R("sweet_berry_pie_crafting", {"type": "minecraft:crafting_shapeless", "category": "misc",
-    "ingredients": ["minecraft:sweet_berries", "minecraft:sweet_berries", "minecraft:sweet_berries", "minecraft:sugar", "minecraft:egg"],
-    "result": {"id": N("sweet_berry_pie")}})
+PIES = {  # id: (name, filling colour, fruit ingredients)
+    "sweet_berry_pie":  ("Sweet Berry Pie",  (150, 44, 78),   ["minecraft:sweet_berries"] * 3),
+    "apple_pie":        ("Apple Pie",        (205, 150, 72),  ["minecraft:apple"] * 3),
+    "prickly_pear_pie": ("Prickly Pear Pie", (190, 55, 120),  [N("prickly_pear")] * 3),
+    "glow_berry_pie":   ("Glow Berry Pie",   (220, 150, 45),  ["minecraft:glow_berries"] * 3),
+    "melon_pie":        ("Melon Pie",        (212, 86, 86),   ["minecraft:melon_slice"] * 3),
+    "chorus_fruit_pie": ("Chorus Fruit Pie", (140, 100, 165), ["minecraft:chorus_fruit"] * 2),
+}
+for pid, (pname, fill, fruit) in PIES.items():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    _t = vanilla.tex("pumpkin_pie", "item")
+    if _t is not None: im = vanilla.tint(_t, vanilla.median_color(_t), fill)
+    im.save(f"{ASSETS}/textures/item/{pid}.png")
+    wj(f"{ASSETS}/models/item/{pid}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{pid}"}})
+    item_def(pid, f"{MOD}:item/{pid}"); lang[f"item.{MOD}.{pid}"] = pname
+    R(f"{pid}_crafting", {"type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": fruit + ["minecraft:sugar", "minecraft:egg"], "result": {"id": N(pid)}})
 
 # ---- cattail ----
 r = rnd("cattail"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

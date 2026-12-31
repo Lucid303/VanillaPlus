@@ -33,7 +33,11 @@ def _old_lantern_tex(base, glow, r):
     return im
 
 
-def _metal_retone(t, base):
+def _metal_retone(t, base, g=1.0):
+    out = _metal_retone0(t, base)
+    return vanilla.gain(out, g, lambda p: vanilla.lum(p) < 150) if g != 1.0 else out
+
+def _metal_retone0(t, base):
     """Recolour only the grey metal parts of a lantern texture (leave the flame alone)."""
     ref = vanilla.metal_ref(base)
     if ref is not None:
@@ -70,7 +74,7 @@ def _old_lantern_item(base, glow):
 
 def lantern_item(base, glow):
     t = vanilla.tex("lantern", "item")
-    return _metal_retone(t, base) if t is not None else _old_lantern_item(base, glow)
+    return _metal_retone(t, base, 1.4 if base == "eab93a" else 1.0) if t is not None else _old_lantern_item(base, glow)
 
 def _old_chain_tex(base, r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

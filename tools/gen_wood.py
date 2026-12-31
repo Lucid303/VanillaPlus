@@ -5,7 +5,7 @@ from common import *
 import vanilla
 
 WOODS = {  # id: (display, base colour, planks item)
-    "spruce": ("Spruce", "7d5c35"), "birch": ("Birch", "a8975f"), "jungle": ("Jungle", "a97b57"),
+    "oak": ("Oak", "af8f55"), "spruce": ("Spruce", "7d5c35"), "birch": ("Birch", "a8975f"), "jungle": ("Jungle", "a97b57"),
     "acacia": ("Acacia", "a9633a"), "dark_oak": ("Dark Oak", "4f3418"), "mangrove": ("Mangrove", "7a3b3b"),
     "cherry": ("Cherry", "d9a39f"), "pale_oak": ("Pale Oak", "d8cdc0"), "bamboo": ("Bamboo", "c4b04c"),
     "crimson": ("Crimson", "7a3b57"), "warped": ("Warped", "2f7a74"), "poplar": ("Poplar", "9c9086"),

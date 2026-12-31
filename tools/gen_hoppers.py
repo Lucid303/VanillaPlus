@@ -121,3 +121,4 @@ public final class GeneratedHoppers {{
 }}
 """)
 print("hoppers: iron 1x, gold 2x, netherite 4x")
+

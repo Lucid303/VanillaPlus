@@ -31,7 +31,7 @@ adv("bookshelf", N("birch_bookshelf"), "Every Wood Has a Story", "Craft a booksh
     [N(f"{w}_bookshelf") for w in ("spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped", "poplar")])
 adv("rusted_iron", N("rusted_cut_iron"), "Maintenance Required", "Let cut iron rust all the way through", "root", [N("rusted_cut_iron")], "goal")
 adv("dirt_layer", N("dirt_layer"), "Spread Thin", "Get a dirt layer", "root", [N("dirt_layer")])
-adv("elytra_chestplate", N("elytra_chestplate"), "Wings of Steel", "Craft an Elytra Chestplate", "root", [N("elytra_chestplate")], "challenge")
+adv("elytra_chestplate", N("netherite_elytra_chestplate"), "Wings of Steel", "Craft an Elytra Chestplate", "root", [N(f"{t}_elytra_chestplate") for t in ("leather", "chainmail", "copper", "iron", "gold", "diamond", "netherite")], "challenge")
 adv("multitool", N("multitool"), "Swiss Army Pickaxe", "Craft a Multitool", "root", [N("multitool")])
 adv("pet_bed", N("white_pet_bed"), "Sweet Dreams", "Craft a pet bed", "root", [N("white_pet_bed")])
 adv("charred_log", N("charred_log"), "Fire Cured", "Cook a log into a charred log on a campfire", "root", [N("charred_log")])

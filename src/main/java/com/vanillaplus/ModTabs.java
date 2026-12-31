@@ -39,7 +39,7 @@ public final class ModTabs {
                         GeneratedPlants.ALL.forEach(output::accept);
                         output.accept(ModItems.BARK);
                         output.accept(ModItems.PRICKLY_PEAR);
-                        output.accept(ModItems.SWEET_BERRY_PIE);
+                        ModItems.PIES.values().forEach(output::accept);
                         GeneratedPetBeds.ALL.forEach(output::accept);
                     })
                     .build());
@@ -58,7 +58,7 @@ public final class ModTabs {
                         GeneratedHoppers.ALL.forEach(output::accept);
                         output.accept(ModBlocks.WITHER_BONE_BLOCK);
                         output.accept(ModItems.MULTITOOL);
-                        output.accept(ModItems.ELYTRA_CHESTPLATE);
+                        ModItems.ELYTRA_CHESTPLATES.values().forEach(output::accept);
                         output.accept(ModItems.RAVAGER_TUSK);
                         output.accept(ModItems.WITHER_BONE);
                         output.accept(ModItems.WITHERED_BONE_MEAL);

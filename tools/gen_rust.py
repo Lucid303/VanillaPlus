@@ -9,7 +9,7 @@ STAGES = ["", "exposed", "weathered", "rusted"]
 BASE = {"": "c4c4c4", "exposed": "bfae9d", "weathered": "b07e5c", "rusted": "93502f"}
 SPOTS = {"": 0.0, "exposed": .07, "weathered": .2, "rusted": .36}
 RUST = (0x8b, 0x4a, 0x2b, 255)
-LABEL = {"": "", "exposed": "Exposed ", "weathered": "Weathered ", "rusted": "Rusted "}
+LABEL = {"": "", "exposed": "Exposed ", "weathered": "Weathered ", "rusted": "Oxidized "}
 
 def pal_of(base): return [shade(base, k) for k in (.62, .8, 1.0, 1.18, 1.38)]
 

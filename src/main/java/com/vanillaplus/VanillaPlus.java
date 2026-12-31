@@ -55,11 +55,15 @@ public class VanillaPlus {
 
     /** The multitool, Elytra Chestplate and a few ingredients also show up in the matching vanilla tabs. */
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        for (var it : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.LADDER, net.minecraft.world.item.Items.BARREL,
+                net.minecraft.world.item.Items.JUKEBOX, net.minecraft.world.item.Items.BOOKSHELF}) {
+            event.remove(new net.minecraft.world.item.ItemStack(it), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.MULTITOOL);
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(ModItems.ELYTRA_CHESTPLATE);
+            ModItems.ELYTRA_CHESTPLATES.values().forEach(event::accept);
             GeneratedArmor.ALL.forEach(event::accept);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {

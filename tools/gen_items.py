@@ -71,38 +71,42 @@ wj(f"{ASSETS}/blockstates/wither_bone_block.json", {"variants": {"axis=y": {"mod
 item_def("wither_bone_block", mref); loot_self("wither_bone_block"); lang[f"block.{MOD}.wither_bone_block"] = "Wither Bone Block"
 merge_tag(f"{MC}/tags/block/mineable/pickaxe.json", [N("wither_bone_block")])
 
-# ---------- elytra chestplate (item sprite + equipment asset) ----------
-im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-ARM, ARM_L, ARM_D = h("56525d"), h("7a7585"), h("38353f")
-WING, WING_L, WING_D = h("6b5b84"), h("8d7aa8"), h("463a5a")
-for y in range(4, 15):                       # body
-    for x in range(4, 12):
-        im.putpixel((x, y), ARM_L if (x == 4 or y == 4) else ARM_D if (x == 11 or y == 14) else ARM)
-for p in ((3, 3), (4, 3), (11, 3), (12, 3), (3, 4), (12, 4)): im.putpixel(p, ARM_L)
-for y in range(3, 6):                        # neck hole
-    for x in (6, 7, 8, 9): im.putpixel((x, y), (0, 0, 0, 0))
-for y in range(5, 14):                       # wings
-    reach = 4 - abs(y - 7) // 2
-    for k in range(1, max(2, reach)):
-        for x in (4 - k - 0, 11 + k):
-            if 0 <= x < 16: im.putpixel((x, y), WING_L if y < 8 else WING if (x + y) % 2 else WING_D)
-_ely, _ic = vanilla.tex("elytra", "item"), vanilla.tex("iron_chestplate", "item")
-if _ely is not None and _ic is not None:   # chestplate torso in front of the elytra wings
-    _tor = vanilla.retone(_ic, (104, 101, 118), 1.0)
+# ---------- elytra chestplates: one per chestplate type, icon = chestplate in front of the elytra wings ----------
+ELY = {  # type: (display, chestplate item, vanilla equipment texture, extra layers)
+    "leather": "Leather", "chainmail": "Chainmail", "copper": "Copper", "iron": "Iron", "gold": "Golden", "diamond": "Diamond", "netherite": "Netherite"}
+_ely = vanilla.tex("elytra", "item")
+def _two_layer(cp):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y in range(16):
+    if _ely is None or cp is None: return cp
+    for y in range(16):                      # back layer: the elytra wings, pushed out and up so they peek out behind the armor
         for x in range(16):
-            q = _ely.getpixel((x, y))
-            nx = x - 1 if x < 8 else x + 1
-            if q[3] > 0 and 0 <= nx < 16: im.putpixel((nx, y), q)
-    for y in range(16):
-        for x in range(5, 11):
-            q = _tor.getpixel((x, y))
+            q = _ely.getpixel((x, y)); nx = x - 1 if x < 8 else x + 1
+            if q[3] > 0 and 0 <= nx < 16 and y > 0: im.putpixel((nx, y - 1), q)
+    for y in range(16):                      # front layer: the chestplate
+        for x in range(16):
+            q = cp.getpixel((x, y))
             if q[3] > 0: im.putpixel((x, y), q)
-im.save(f"{TEX_I}/elytra_chestplate.png"); flat_item("elytra_chestplate", "Elytra Chestplate")
-wj(f"{ASSETS}/equipment/elytra_chestplate.json", {"layers": {
-    "humanoid": [{"texture": "minecraft:netherite"}],
-    "wings": [{"texture": "minecraft:elytra", "use_player_texture": True}]}})
+    return im
+for _t, _n in ELY.items():
+    _vn = "golden" if _t == "gold" else _t
+    _cp = vanilla.tex(f"{_vn}_chestplate", "item")
+    if _cp is not None and _t == "leather":    # vanilla tints the grey leather icon with the dye colour; bake the default brown
+        _ov = vanilla.tex("leather_chestplate_overlay", "item")
+        _cp = vanilla.tint(_cp, (255, 255, 255), (160, 101, 64))
+        if _ov is not None:
+            for y in range(16):
+                for x in range(16):
+                    q = _ov.getpixel((x, y))
+                    if q[3] > 0: _cp.putpixel((x, y), q)
+    im = _two_layer(_cp) if _cp is not None else Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    i = f"{_t}_elytra_chestplate"
+    im.save(f"{TEX_I}/{i}.png"); flat_item(i, f"{_n} Elytra Chestplate")
+    wearable = {"texture": f"minecraft:{_t}"}
+    layer = [{"texture": "minecraft:leather", "dyeable": {"color_when_undyed": 10511680}}, {"texture": "minecraft:leather_overlay"}] if _t == "leather" else [wearable]
+    wj(f"{ASSETS}/equipment/{i}.json", {"layers": {"humanoid": layer, "wings": [{"texture": "minecraft:elytra", "use_player_texture": True}]}})
+    R(f"{i}_crafting", {"type": "minecraft:crafting_shaped", "category": "equipment",
+        "key": {"P": "minecraft:phantom_membrane", "C": f"minecraft:{_vn}_chestplate", "E": "minecraft:elytra", "S": "minecraft:echo_shard", "N": "minecraft:nether_star"},
+        "pattern": ["PCP", "PEP", "SNS"], "result": {"id": N(i), "count": 1}})
 
 # ---------- recipes ----------
 R("wither_bone_to_meal", {"type": "minecraft:crafting_shapeless", "category": "misc",
@@ -111,10 +115,6 @@ R("wither_bone_block_crafting", {"type": "minecraft:crafting_shaped", "category"
     "key": {"M": N("withered_bone_meal")}, "pattern": ["MMM", "MMM", "MMM"], "result": {"id": N("wither_bone_block"), "count": 1}})
 R("withered_bone_meal_from_block", {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": [N("wither_bone_block")], "result": {"id": N("withered_bone_meal"), "count": 9}})
-R("elytra_chestplate_crafting", {"type": "minecraft:crafting_shaped", "category": "equipment",
-    "key": {"P": "minecraft:phantom_membrane", "C": "#minecraft:chest_armor", "E": "minecraft:elytra",
-            "S": "minecraft:echo_shard", "N": "minecraft:nether_star"},
-    "pattern": ["PCP", "PEP", "SNS"], "result": {"id": N("elytra_chestplate"), "count": 1}})
 
 # ---------- wither skeletons drop wither bones ----------
 LOOT = {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",

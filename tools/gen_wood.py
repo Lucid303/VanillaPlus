@@ -2,6 +2,7 @@
 """Per-wood bookshelves, barrels and jukeboxes (all woods except oak). Planks texture is taken from vanilla; only the shelf side is drawn.
 Run:  python3 tools/gen_wood.py   (after the other generators)"""
 from common import *
+import vanilla
 
 WOODS = {  # id: (display, base colour, planks item)
     "spruce": ("Spruce", "7d5c35"), "birch": ("Birch", "a8975f"), "jungle": ("Jungle", "a97b57"),
@@ -78,6 +79,32 @@ def jukebox_top(base, r):
         for x in range(5, 11): im.putpixel((x, y), shade(base, .3))
     for p in ((7, 7), (8, 7), (7, 8), (8, 8)): im.putpixel(p, (0x7a, 0xe0, 0xe8, 255))
     return im
+
+# ---- vanilla-template versions (used when the Minecraft jar is available) ----
+BASE2WOOD = {b: w_ for w_, (_, b) in WOODS.items()}
+def _wood_tint(tpl_name, base):
+    wood = BASE2WOOD[base]
+    t, op, wp = vanilla.tex(tpl_name), vanilla.tex("oak_planks"), vanilla.tex(f"{wood}_planks")
+    if t is None or op is None or wp is None: return None
+    return vanilla.tint(t, vanilla.median_color(op), vanilla.median_color(wp))
+
+_old_side, _old_bside, _old_btop, _old_bopen, _old_jside, _old_jtop = side_tex, barrel_side, barrel_top, barrel_top_open, jukebox_side, jukebox_top
+def side_tex(base, r):
+    wood = BASE2WOOD[base]
+    t, op, wp = vanilla.tex("bookshelf"), vanilla.tex("oak_planks"), vanilla.tex(f"{wood}_planks")
+    if t is None or op is None or wp is None: return _old_side(base, r)
+    pal = set(p[:3] for p in op.getdata())
+    out = t.copy()
+    for y in range(16):
+        for x in range(16):
+            c = t.getpixel((x, y))
+            if min(sum(abs(c[i] - q[i]) for i in range(3)) for q in pal) < 24: out.putpixel((x, y), wp.getpixel((x, y)))
+    return out
+def barrel_side(base, r): return _wood_tint("barrel_side", base) or _old_bside(base, r)
+def barrel_top(base, r): return _wood_tint("barrel_top", base) or _old_btop(base, r)
+def barrel_top_open(base, r): return _wood_tint("barrel_top_open", base) or _old_bopen(base, r)
+def jukebox_side(base, r): return _wood_tint("jukebox_side", base) or _old_jside(base, r)
+def jukebox_top(base, r): return _wood_tint("jukebox_top", base) or _old_jtop(base, r)
 
 lang, java, tags_axe, tags_power = {}, [], [], []
 for wood, (name, base) in WOODS.items():

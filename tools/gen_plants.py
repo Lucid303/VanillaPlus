@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dead leaf blocks for every tree (made by smoking leaves) and hay carpet.   Run: python3 tools/gen_plants.py"""
 from common import *
+import vanilla
 
 LEAVES = {  # id: (display, dead colour)
     "oak": ("Oak", "6b5a2e"), "spruce": ("Spruce", "4b3b28"), "birch": ("Birch", "a08a4a"), "jungle": ("Jungle", "5e4a2a"),
@@ -35,9 +36,14 @@ def dead_leaves(base, r):
             im.putpixel((x, y), shade(base, k))
     return im
 
+def _dead(col, r):
+    t = vanilla.tex("oak_leaves")
+    if t is None: return dead_leaves(col, r)
+    return vanilla.retone(t, tuple(int(col[i:i+2], 16) for i in (0, 2, 4)), 1.0)
+
 for tree, (name, col) in LEAVES.items():
     i = f"dead_{tree}_leaves"
-    dead_leaves(col, rnd(i)).save(f"{ASSETS}/textures/block/{i}.png")
+    _dead(col, rnd(i)).save(f"{ASSETS}/textures/block/{i}.png")
     wj(f"{ASSETS}/models/block/{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{i}"}})
     wj(f"{ASSETS}/blockstates/{i}.json", {"variants": {"": {"model": f"{MOD}:block/{i}"}}})
     item_def(i, f"{MOD}:block/{i}"); loot_self(i); lang[f"block.{MOD}.{i}"] = f"Dead {name} Leaves"
@@ -61,6 +67,8 @@ for _ in range(7):
         for dx in range(-2, 3):
             if dx*dx + dy*dy <= 4 and r.random() < .85 and 0 <= cx+dx < 16 and 0 <= cy+dy < 16:
                 im.putpixel((cx+dx, cy+dy), shade("8fc46a", r.choice((.75, .9, 1.0, 1.1))))
+_t = vanilla.tex("glow_lichen")
+if _t is not None: im = vanilla.retone(_t, (143, 196, 106), 1.0)
 im.save(f"{ASSETS}/textures/block/lichen.png")
 wj(f"{ASSETS}/models/block/lichen_face.json", {"textures": {"t": f"{MOD}:block/lichen"}, "elements": [{
     "from": [0, 0, 15.9], "to": [16, 16, 15.9], "faces": {
@@ -82,6 +90,11 @@ for y in range(16):
         if d <= 56 and not (x >= 8 and 6 <= y <= 8 and d > 12): im.putpixel((x, y), shade("4a8a30", r.choice((.8, 1.0, 1.0, 1.15))))
 for p_ in ((7, 7), (8, 7), (7, 8), (8, 8), (6, 7), (9, 8)): im.putpixel(p_, (245, 150, 190, 255))
 im.putpixel((7, 7), (255, 235, 120, 255))
+_t = vanilla.tex("lily_pad")
+if _t is not None:
+    im = vanilla.retone(_t, (74, 138, 48), 1.0)
+    for p_ in ((7, 7), (8, 7), (7, 8), (8, 8), (6, 7), (9, 8)): im.putpixel(p_, (245, 150, 190, 255))
+    im.putpixel((7, 7), (255, 235, 120, 255))
 im.save(f"{ASSETS}/textures/block/flowering_lily_pad.png")
 wj(f"{ASSETS}/models/block/flowering_lily_pad.json", {"textures": {"t": f"{MOD}:block/flowering_lily_pad", "particle": f"{MOD}:block/flowering_lily_pad"},
     "elements": [{"from": [0, 0.25, 0], "to": [16, 0.25, 16], "faces": {
@@ -114,6 +127,8 @@ for qid, qname, base, sandid in (("quicksand", "Quicksand", "c8b878", "sand"), (
         for x in range(16): im.putpixel((x, y), shade(base, r.choice((.62, .7, .78, .78, .86))))
     for _ in range(10):
         x, y = r.randint(0, 14), r.randint(0, 14); im.putpixel((x, y), shade(base, .5)); im.putpixel((x+1, y), shade(base, .55))
+    _t = vanilla.tex(sandid)
+    if _t is not None: im = vanilla.retone(_t, tuple(int(c * .86) for c in tuple(int(base[i:i+2], 16) for i in (0, 2, 4))), 1.0)
     im.save(f"{ASSETS}/textures/block/{qid}.png")
     wj(f"{ASSETS}/models/block/{qid}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{qid}"}})
     wj(f"{ASSETS}/blockstates/{qid}.json", {"variants": {"": {"model": f"{MOD}:block/{qid}"}}})
@@ -133,6 +148,8 @@ for y in range(16):
         d = ((x - 7.5) / 7.0) ** 2 + ((y - 9) / 4.5) ** 2
         if d <= 1: im.putpixel((x, y), shade("c98a4b" if d > .6 else "8e1f3a", r.choice((.85, 1.0, 1.1))))
 for p_ in ((6, 8), (9, 9), (7, 11), (10, 7), (5, 10)): im.putpixel(p_, (200, 60, 90, 255))
+_t = vanilla.tex("pumpkin_pie", "item")
+if _t is not None: im = vanilla.tint(_t, vanilla.median_color(_t), (150, 44, 78))
 im.save(f"{ASSETS}/textures/item/sweet_berry_pie.png")
 wj(f"{ASSETS}/models/item/sweet_berry_pie.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/sweet_berry_pie"}})
 item_def("sweet_berry_pie", f"{MOD}:item/sweet_berry_pie"); lang[f"item.{MOD}.sweet_berry_pie"] = "Sweet Berry Pie"
@@ -164,6 +181,8 @@ for y in range(16):
     for x in range(16): im.putpixel((x, y), shade("6b4a31", r.choice((.82, .92, 1.0, 1.0, 1.1))))
 for y in (0, 5, 10, 15):
     for x in range(16): im.putpixel((x, y), shade("6b4a31", .65))
+_t = vanilla.tex("packed_mud")
+if _t is not None: im = vanilla.retone(_t, (92, 63, 44), 1.0)
 im.save(f"{ASSETS}/textures/block/wet_packed_mud.png")
 wj(f"{ASSETS}/models/block/wet_packed_mud.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/wet_packed_mud"}})
 wj(f"{ASSETS}/blockstates/wet_packed_mud.json", {"variants": {"": {"model": f"{MOD}:block/wet_packed_mud"}}})

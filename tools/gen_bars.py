@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Gold and netherite bars (vanilla has iron and copper). Uses the glass-pane models.   Run: python3 tools/gen_bars.py"""
 from common import *
+import vanilla
 
 METALS = {"gold": ("Gold", "eab93a", "minecraft:gold_ingot", "needs_iron_tool"),
           "netherite": ("Netherite", "4d474e", "minecraft:netherite_ingot", "needs_diamond_tool")}
 lang, java, tags, tiers = {}, [], [], {"needs_iron_tool": [], "needs_diamond_tool": []}
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True)
 
-def bars_tex(base, r):
+def _old_bars_tex(base, r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in (1, 7, 8, 14):
@@ -17,6 +18,11 @@ def bars_tex(base, r):
         im.putpixel((x, 0), shade(base, .75))
         im.putpixel((x, 15), shade(base, .75))
     return im
+
+
+def bars_tex(base, r):
+    t = vanilla.tex("iron_bars")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_bars_tex(base, r)
 
 for metal, (name, base, ingot, tier) in METALS.items():
     i = f"{metal}_bars"; r = rnd(i)

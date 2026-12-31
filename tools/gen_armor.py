@@ -4,6 +4,7 @@
   - wolf armor in copper, iron, gold, diamond, netherite and turtle tiers
 Run: python3 tools/gen_armor.py"""
 from common import *
+import vanilla
 
 def h(s): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
 def dec(s): return int(s, 16)
@@ -21,7 +22,14 @@ TEMPLATES = {
           "..#XXXXXXXXXXo#.", "...#XXXXXXXXo#..", "....########...."],
 }
 
+_VI = {"helmet": "iron_helmet", "chestplate": "iron_chestplate", "leggings": "iron_leggings", "boots": "iron_boots", "wolf": "wolf_armor"}
 def icon(kind, base):
+    t = vanilla.tex(_VI[kind], "item")
+    if t is not None:
+        return vanilla.retone(t, tuple(int(base[i:i+2], 16) for i in (0, 2, 4)), 1.0)
+    return _icon_old(kind, base)
+
+def _icon_old(kind, base):
     rows = TEMPLATES[kind]; im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     col = {"X": shade(base, 1.0), "+": shade(base, 1.3), "o": shade(base, .72), "#": shade(base, .42)}
     for y, row in enumerate(rows):

@@ -3,6 +3,7 @@
 (The Java side lives in ModItems.java / ModBlocks.java / WitheredBoneMealItem.java.)
 Run:  python3 tools/gen_items.py   (after the other generators)"""
 from common import *
+import vanilla
 
 lang = {}
 TEX_I = f"{ASSETS}/textures/item"; TEX_B = f"{ASSETS}/textures/block"
@@ -28,6 +29,7 @@ for p in list(cells):
     for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         q = (p[0]+d[0], p[1]+d[1])
         if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in cells: im.putpixel(q, OUT)
+im = (vanilla.retone(vanilla.tex("bone", "item"), (60, 58, 60), 1.1) if vanilla.tex("bone", "item") is not None else im)
 im.save(f"{TEX_I}/wither_bone.png"); flat_item("wither_bone", "Wither Bone")
 
 # ---------- withered bone meal (pile of dark powder) ----------
@@ -42,6 +44,7 @@ for (x, y) in solid:
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         q = (x+dx, y+dy)
         if 0 <= q[0] < 16 and 0 <= q[1] < 16 and im.getpixel(q)[3] == 0: im.putpixel(q, OUT)
+im = (vanilla.retone(vanilla.tex("bone_meal", "item"), (70, 66, 72), 1.1) if vanilla.tex("bone_meal", "item") is not None else im)
 im.save(f"{TEX_I}/withered_bone_meal.png"); flat_item("withered_bone_meal", "Withered Bone Meal")
 
 # ---------- wither bone block ----------
@@ -52,6 +55,7 @@ for y in range(16):
         if x in (3, 4, 11, 12): c = r.choice((LIGHT, LIGHT, BASE))
         if x in (7, 8): c = r.choice((DARK, DARK, OUT))
         side.putpixel((x, y), c)
+side = (vanilla.retone(vanilla.tex("bone_block_side"), (62, 60, 62), 1.1) if vanilla.tex("bone_block_side") is not None else side)
 side.save(f"{TEX_B}/wither_bone_block.png")
 top = Image.new("RGBA", (16, 16))
 for y in range(16):
@@ -59,6 +63,7 @@ for y in range(16):
         d = max(abs(x-7.5), abs(y-7.5))
         c = LIGHT if d > 6.5 else (DARK if d > 5.5 else (BASE if d > 3.5 else r.choice((DARK, BASE, BASE))))
         top.putpixel((x, y), c)
+top = (vanilla.retone(vanilla.tex("bone_block_top"), (62, 60, 62), 1.1) if vanilla.tex("bone_block_top") is not None else top)
 top.save(f"{TEX_B}/wither_bone_block_top.png")
 mref = f"{MOD}:block/wither_bone_block"
 wj(f"{ASSETS}/models/block/wither_bone_block.json", {"parent": "minecraft:block/cube_column", "textures": {"end": mref + "_top", "side": mref}})

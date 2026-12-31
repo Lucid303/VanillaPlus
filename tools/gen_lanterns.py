@@ -2,6 +2,7 @@
 """Gold and netherite lanterns and chains (vanilla has iron and copper). Models are hand-built, textures are generated.
 Run: python3 tools/gen_lanterns.py"""
 from common import *
+import vanilla
 
 METALS = {  # id: (display, metal colour, glow colour, nugget item, ingot item, tier tag)
     "gold":      ("Gold",      "eab93a", "ffe07a", "minecraft:gold_nugget",     "minecraft:gold_ingot",      "needs_iron_tool"),
@@ -11,7 +12,7 @@ def hexc(s, a=255): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (a,)
 lang, java, tags, tiers = {}, [], [], {"needs_iron_tool": [], "needs_diamond_tool": []}
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True); os.makedirs(f"{ASSETS}/textures/item", exist_ok=True)
 
-def lantern_tex(base, glow, r):
+def _old_lantern_tex(base, glow, r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     dark, mid, light = shade(base, .6), shade(base, 1.0), shade(base, 1.25)
     g_hi, g_lo = hexc(glow), shade(glow, .78)
@@ -31,7 +32,27 @@ def lantern_tex(base, glow, r):
         for x in range(8, 10): im.putpixel((x, y), light if x == 8 else mid)
     return im
 
-def lantern_item(base, glow):
+
+def _metal_retone(t, base):
+    """Recolour only the grey metal parts of a lantern texture (leave the flame alone)."""
+    mid = vanilla.hexrgb(base)
+    metal = [p for p in t.getdata() if p[3] > 0 and (max(p[:3]) - min(p[:3])) < 40]
+    if not metal: return t
+    med = sorted(vanilla.lum(p) for p in metal)[len(metal) // 2]
+    out = t.copy()
+    for y in range(16):
+        for x in range(16):
+            p = t.getpixel((x, y))
+            if p[3] > 0 and (max(p[:3]) - min(p[:3])) < 40:
+                f = vanilla.lum(p) / max(1.0, med)
+                out.putpixel((x, y), (min(255, int(mid[0] * f)), min(255, int(mid[1] * f)), min(255, int(mid[2] * f)), p[3]))
+    return out
+
+def lantern_tex(base, glow, r):
+    t = vanilla.tex("lantern")
+    return _metal_retone(t, base) if t is not None else _old_lantern_tex(base, glow, r)
+
+def _old_lantern_item(base, glow):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     dark, mid, light = shade(base, .6), shade(base, 1.0), shade(base, 1.25)
     for (x, y) in ((7, 1), (8, 1), (6, 2), (9, 2), (6, 3), (9, 3)): im.putpixel((x, y), mid)
@@ -43,7 +64,12 @@ def lantern_item(base, glow):
     for x in range(4, 12): im.putpixel((x, 13), mid); im.putpixel((x, 14), dark)
     return im
 
-def chain_tex(base, r):
+
+def lantern_item(base, glow):
+    t = vanilla.tex("lantern", "item")
+    return _metal_retone(t, base) if t is not None else _old_lantern_item(base, glow)
+
+def _old_chain_tex(base, r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     dark, mid, light = shade(base, .6), shade(base, 1.0), shade(base, 1.3)
     for col, off in ((0, 0), (3, 2)):
@@ -56,7 +82,12 @@ def chain_tex(base, r):
                 im.putpixel((col + dx, y), c)
     return im
 
-def chain_item(base):
+
+def chain_tex(base, r):
+    t = vanilla.tex("iron_chain")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_chain_tex(base, r)
+
+def _old_chain_item(base):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     dark, mid, light = shade(base, .6), shade(base, 1.0), shade(base, 1.3)
     for y in range(1, 15):
@@ -65,6 +96,11 @@ def chain_item(base):
             if k in (0, 3): im.putpixel((6 + dx, y), light if k == 0 else mid)
             elif dx in (0, 2): im.putpixel((6 + dx, y), mid if dx == 0 else dark)
     return im
+
+
+def chain_item(base):
+    t = vanilla.tex("iron_chain", "item")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_chain_item(base)
 
 def box(frm, to, uv_side, uv_cap):
     face = lambda uv: {"uv": uv, "texture": "#lantern"}

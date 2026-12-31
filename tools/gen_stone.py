@@ -5,6 +5,7 @@ Run from the project root AFTER tools/generate.py:   python3 tools/gen_stone.py
 To add a stone type, add an entry to STONES and re-run."""
 import json, os, random, math, hashlib
 from PIL import Image
+import vanilla
 from common import loot_self as _loot
 
 MOD = "vanillaplus"
@@ -227,6 +228,8 @@ def cracked(im, r):
     return out
 
 def shape_tex(stone, shape):
+    vt = v_shape(stone, shape)
+    if vt: return vt
     S = STONES[stone]; pal = S["pal"]; r = rnd(f"{stone}-{shape}"); mortar = darker(pal[0], .92)
     if shape == "rough":        return grain(r, pal, 8, 8, 0, 4, .22), None
     if shape == "cobbled":      return cobble(r, pal, mortar), None
@@ -237,6 +240,81 @@ def shape_tex(stone, shape):
     if shape == "pillar":       return pillar_side(r, pal), pillar_end(r, pal)
     if shape == "chiseled":     return chiseled(r, pal, S["face"]), polished(rnd(f"{stone}-end"), pal)
     if shape == "cut":          return cut_side(r, pal), polished(rnd(f"{stone}-end"), pal)
+
+
+# ---------------------------------------------------------------- vanilla-template textures
+VTPL = {"rough": "light_gray_concrete_powder", "cobbled": "cobblestone", "large_bricks": "stone_bricks", "small_bricks": "bricks",
+        "tiles": "deepslate_tiles", "polished": "polished_andesite", "pillar": "quartz_pillar_side", "chiseled": "chiseled_stone_bricks",
+        "cut": "cut_sandstone"}
+
+def v_shape(stone, shape):
+    S = STONES[stone]; mid = S["pal"][2][:3]
+    t = vanilla.tex(VTPL[shape])
+    if t is None: return None
+    side = vanilla.retone(t, mid)
+    end = None
+    if shape == "pillar": end = vanilla.retone(vanilla.tex("quartz_pillar_top"), mid)
+    elif shape in ("chiseled", "cut"): end = vanilla.retone(vanilla.tex("polished_andesite"), mid)
+    if shape == "chiseled":  # replace the centre square with this stone's carved face
+        flat = tuple(int(c * .97) for c in mid) + (255,)
+        for y in range(4, 12):
+            for x in range(4, 12): side.putpixel((x, y), flat)
+        dark = tuple(int(c * .45) for c in mid) + (255,)
+        for fy, row in enumerate(FACES[S["face"]]):
+            for fx, ch in enumerate(row):
+                if ch == "X": side.putpixel((4 + fx, 4 + fy), dark)
+    return side, end
+
+def v_natural(stone):
+    S = STONES[stone]; mid = S["pal"][2][:3]
+    t = vanilla.tex("diorite" if stone == "marble" else "sandstone")
+    if t is None: return None
+    im = vanilla.retone(t, mid)
+    if stone == "marble":  # thin grey veins
+        r = rnd("veins")
+        for _ in range(2):
+            x, y = r.randint(0, 15), r.randint(0, 15)
+            for _ in range(r.randint(10, 15)):
+                im.putpixel((x % 16, y % 16), S["pal"][1]); x += 1; y += r.choice((0, 1, 1))
+    return im
+
+_MOSS = {}
+def _moss_data(shape):
+    key = "cobbled" if shape == "cobbled" else "bricks"
+    if key not in _MOSS:
+        a, b = ("cobblestone", "mossy_cobblestone") if key == "cobbled" else ("stone_bricks", "mossy_stone_bricks")
+        ta, tb = vanilla.tex(a), vanilla.tex(b)
+        _MOSS[key] = (vanilla.diff_mask(ta, tb), tb) if ta and tb else None
+    return _MOSS[key]
+
+_CRACK = []
+def _crack_data():
+    if not _CRACK:
+        ta, tb = vanilla.tex("stone_bricks"), vanilla.tex("cracked_stone_bricks")
+        _CRACK.append((vanilla.diff_mask(ta, tb, 10), ta, tb) if ta and tb else None)
+    return _CRACK[0]
+
+def mossy_v(im, r, shape):
+    d = _moss_data(shape)
+    if not d: return None
+    mask, src = d; dx, dy = r.randint(0, 15), r.randint(0, 15)
+    out = im.copy()
+    for (x, y) in vanilla.shifted(mask, dx, dy):
+        sx, sy = (x - dx) % 16, (y - dy) % 16
+        out.putpixel((x, y), src.getpixel((sx, sy)))
+    return out
+
+def cracked_v(im, r, shape):
+    d = _crack_data()
+    if not d: return None
+    mask, ta, tb = d; dx, dy = r.randint(0, 15), r.randint(0, 15)
+    out = im.copy()
+    for (x, y) in vanilla.shifted(mask, dx, dy):
+        sx, sy = (x - dx) % 16, (y - dy) % 16
+        f = vanilla.lum(tb.getpixel((sx, sy))) / max(1.0, vanilla.lum(ta.getpixel((sx, sy))))
+        c = out.getpixel((x, y))
+        out.putpixel((x, y), (int(c[0] * f), int(c[1] * f), int(c[2] * f), 255))
+    return out
 
 # ---------------------------------------------------------------- naming
 def bid(stone, shape, state):
@@ -261,7 +339,7 @@ def derive(parent):
 
 for stone, S in STONES.items():
     if S.get("new"):
-        nat = ent(id=stone, name=S["name"], kind="cube", side=tex_natural(rnd(stone), stone, S["pal"]), end=None,
+        nat = ent(id=stone, name=S["name"], kind="cube", side=(v_natural(stone) or tex_natural(rnd(stone), stone, S["pal"])), end=None,
                   stone=stone, shape=None, state=None, parent=None)
         derive(nat)
     for shape in SHAPES:
@@ -270,8 +348,9 @@ for stone, S in STONES.items():
             if state:
                 rr = rnd(f"{stone}-{shape}-{state}")
                 f = mossy if state == "mossy" else cracked
-                side = f(side, rr)
-                end = f(end, rnd(f"{stone}-{shape}-{state}-end")) if end else None
+                fv = mossy_v if state == "mossy" else cracked_v
+                side = fv(side, rr, shape) or f(side, rr)
+                end = (fv(end, rnd(f"{stone}-{shape}-{state}-end"), shape) or f(end, rnd(f"{stone}-{shape}-{state}-end"))) if end else None
             kind = "pillar" if shape == "pillar" else ("column" if end else "cube")
             e = ent(id=bid(stone, shape, state), name=disp(stone, shape, state), kind=kind, side=side, end=end,
                     stone=stone, shape=shape, state=state, parent=None)

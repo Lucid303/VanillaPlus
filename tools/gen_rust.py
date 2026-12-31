@@ -3,6 +3,7 @@
 Rust spreads in rain/snow (open sky) or next to water; honeycomb waxes, an axe scrapes/unwaxes.
 Run:  python3 tools/gen_rust.py   (after gen_metal.py; generate_all.py handles the order)"""
 from common import *
+import vanilla
 
 STAGES = ["", "exposed", "weathered", "rusted"]
 BASE = {"": "c4c4c4", "exposed": "bfae9d", "weathered": "b07e5c", "rusted": "93502f"}
@@ -12,7 +13,7 @@ LABEL = {"": "", "exposed": "Exposed ", "weathered": "Weathered ", "rusted": "Ru
 
 def pal_of(base): return [shade(base, k) for k in (.62, .8, 1.0, 1.18, 1.38)]
 
-def cut_tex(stage, r):
+def _old_cut_tex(stage, r):
     pal = pal_of(BASE[stage]); im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16): im.putpixel((x, y), r.choices(pal, (0, .1, .8, .1, 0))[0])
@@ -26,6 +27,12 @@ def cut_tex(stage, r):
         for x in range(16):
             if r.random() < SPOTS[stage]: im.putpixel((x, y), RUST if r.random() < .6 else shade("6b3820", 1.0))
     return im
+
+
+_RUSTTPL = {"": "cut_copper", "exposed": "exposed_cut_copper", "weathered": "weathered_cut_copper", "rusted": "oxidized_cut_copper"}
+def cut_tex(stage, r):
+    t = vanilla.tex(_RUSTTPL[stage])
+    return vanilla.retone(t, vanilla.hexrgb(BASE[stage]), .9) if t is not None else _old_cut_tex(stage, r)
 
 def bid(stage, waxed, suffix=""):
     return ("waxed_" if waxed else "") + (stage + "_" if stage else "") + "cut_iron" + suffix

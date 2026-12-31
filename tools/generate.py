@@ -39,7 +39,15 @@ def shade(hexs, k):
     r, g, b = (int(hexs[i:i+2], 16) for i in (0, 2, 4))
     return (min(255, int(r*k)), min(255, int(g*k)), min(255, int(b*k)), 255)
 
+import vanilla
 def make_ladder(base):
+    wood = {b: w_ for w_, (_, b, _p) in WOODS.items()}.get(base)
+    t, op, wp = vanilla.tex("ladder"), vanilla.tex("oak_planks"), vanilla.tex(f"{wood}_planks") if wood else None
+    if t is not None and op is not None and wp is not None:
+        return vanilla.tint(t, vanilla.median_color(op), vanilla.median_color(wp))
+    return _make_ladder_old(base)
+
+def _make_ladder_old(base):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     rail_dark, rail_mid, rail_light = shade(base, .84), shade(base, 1.0), shade(base, 1.15)
     rung_light, rung_dark, grain = shade(base, 1.28), shade(base, 1.0), shade(base, .92)

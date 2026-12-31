@@ -2,6 +2,7 @@
 """Iron, gold and netherite hoppers (1x, 2x and 4x item speed). Hand-built models, generated textures.
 Run: python3 tools/gen_hoppers.py"""
 from common import *
+import vanilla
 
 HOPPERS = {  # id: (display, colour, ingot, speed)
     "iron": ("Iron", "b4b4b4", "minecraft:iron_ingot", 1),
@@ -11,7 +12,7 @@ HOPPERS = {  # id: (display, colour, ingot, speed)
 lang, java, tags, tiers = {}, [], [], {"needs_iron_tool": [], "needs_diamond_tool": []}
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True); os.makedirs(f"{ASSETS}/textures/item", exist_ok=True)
 
-def tex_outside(base, r):
+def _old_tex_outside(base, r):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16): im.putpixel((x, y), shade(base, r.choice((.92, 1.0, 1.0, 1.08))))
@@ -21,13 +22,28 @@ def tex_outside(base, r):
     for x in range(16): im.putpixel((x, 5), shade(base, .7)); im.putpixel((x, 10), shade(base, .7))
     return im
 
-def tex_inside(base, r):
+
+def tex_outside(base, r):
+    t = vanilla.tex("hopper_outside")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_tex_outside(base, r)
+
+def _old_tex_inside(base, r):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16): im.putpixel((x, y), shade(base, r.choice((.22, .26, .3))))
     return im
 
+
+def tex_inside(base, r):
+    t = vanilla.tex("hopper_inside")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_tex_inside(base, r)
+
 def icon(base):
+    t = vanilla.tex("hopper", "item")
+    if t is not None: return vanilla.retone(t, vanilla.hexrgb(base))
+    return _icon_old(base)
+
+def _icon_old(base):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     mid, dark, light = shade(base, 1.0), shade(base, .6), shade(base, 1.25)
     rows = [(1, 14, 2), (2, 13, 2), (4, 11, 3), (5, 10, 3), (6, 9, 4), (7, 8, 4), (7, 8, 4), (7, 8, 4)]

@@ -2,13 +2,14 @@
 """Charred wood: a black, non-flammable wood type with a full block set (log, stripped log, wood, stripped wood,
 planks, slab, stairs, fence, fence gate, door, trapdoor, button, pressure plate). Run: python3 tools/gen_charred.py"""
 from common import *
+import vanilla
 
 def h(s): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
 CH = [h(c) for c in ("171615", "24221f", "322f2b", "443f3a", "5a544d")]   # char black -> ash grey
 EMBER = h("c4602a")
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True); os.makedirs(f"{ASSETS}/textures/item", exist_ok=True)
 
-def planks(r):
+def _old_planks(r):
     im = Image.new("RGBA", (16, 16)); tones = [r.choice(CH[1:4]) for _ in range(4)]
     for y in range(16):
         for x in range(16):
@@ -18,7 +19,14 @@ def planks(r):
             im.putpixel((x, y), c)
     return im
 
-def log_side(r, stripped):
+
+def _ch(name, folder="block", contrast=1.1):
+    t = vanilla.tex(name, folder)
+    return vanilla.retone(t, CH[3][:3], contrast) if t is not None else None
+
+def planks(r): return _ch("oak_planks") or _old_planks(r)
+
+def _old_log_side(r, stripped):
     im = Image.new("RGBA", (16, 16))
     for x in range(16):
         col = r.choice(CH[0:3] if not stripped else CH[1:4])
@@ -32,7 +40,15 @@ def log_side(r, stripped):
             for k in range(r.randint(3, 6)): im.putpixel((x, y + k), CH[0])
     return im
 
-def log_top(r, stripped):
+
+def log_side(r, stripped):
+    im = _ch("stripped_oak_log" if stripped else "oak_log")
+    if im is None: return _old_log_side(r, stripped)
+    if not stripped:
+        for _ in range(3): im.putpixel((r.randint(0, 15), r.randint(0, 15)), EMBER)
+    return im
+
+def _old_log_top(r, stripped):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
@@ -42,7 +58,10 @@ def log_top(r, stripped):
             im.putpixel((x, y), c)
     return im
 
-def door_top(r):
+
+def log_top(r, stripped): return _ch("stripped_oak_log_top" if stripped else "oak_log_top") or _old_log_top(r, stripped)
+
+def _old_door_top(r):
     im = planks(r)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, CH[0])
@@ -51,7 +70,10 @@ def door_top(r):
             for dy in range(3): im.putpixel((x0 + dx, y0 + dy), CH[0] if (dx + dy) % 2 else h("0c0b0b"))
     return im
 
-def door_bottom(r):
+
+def door_top(r): return _ch("oak_door_top") or _old_door_top(r)
+
+def _old_door_bottom(r):
     im = planks(r)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, CH[0])
@@ -60,7 +82,10 @@ def door_bottom(r):
     for p in ((13, 7), (13, 8), (14, 7), (14, 8)): im.putpixel(p, CH[4])
     return im
 
-def door_item(r):
+
+def door_bottom(r): return _ch("oak_door_bottom") or _old_door_bottom(r)
+
+def _old_door_item(r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(1, 15):
         for x in range(4, 12):
@@ -71,13 +96,19 @@ def door_item(r):
     im.putpixel((9, 8), CH[4]); im.putpixel((9, 9), CH[4])
     return im
 
-def trapdoor(r):
+
+def door_item(r): return _ch("oak_door", "item") or _old_door_item(r)
+
+def _old_trapdoor(r):
     im = planks(r)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, CH[0])
     for i in range(1, 15):
         for k in (5, 10): im.putpixel((k, i), CH[0]); im.putpixel((i, k), CH[0])
     return im
+
+
+def trapdoor(r): return _ch("oak_trapdoor") or _old_trapdoor(r)
 
 lang, java, stripmap = {}, [], {}
 tags = {k: [] for k in ("logs", "planks", "slabs", "stairs", "fences", "fence_gates", "doors", "trapdoors", "buttons", "pressure_plates", "axe")}

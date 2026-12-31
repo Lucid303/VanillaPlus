@@ -3,6 +3,7 @@
 and doors + trapdoors for gold/netherite. Run AFTER generate.py and gen_stone.py:
     python3 tools/gen_metal.py
 Add metals/families in the tables below and re-run."""
+import vanilla
 import json, os, random, hashlib
 from PIL import Image
 from common import loot_self as _loot
@@ -33,7 +34,7 @@ def shade(hexs, k):
 def pal_of(base): return [shade(base, k) for k in (.62, .8, 1.0, 1.18, 1.38)]  # deep dark mid light hi
 
 # ---------------------------------------------------------------- textures
-def ladder(base):
+def _old_ladder(base):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     rd, rm, rl = shade(base, .84), shade(base, 1.0), shade(base, 1.15)
     ul, ud, gr = shade(base, 1.28), shade(base, 1.0), shade(base, .92)
@@ -46,13 +47,18 @@ def ladder(base):
             img.putpixel((x, r0), ul); img.putpixel((x, r0+1), ud)
     return img
 
+
+def ladder(base):
+    t = vanilla.tex("ladder")
+    return vanilla.retone(t, vanilla.hexrgb(base)) if t is not None else _old_ladder(base)
+
 def noise(r, pal, w_=(0, .035, .93, .035, 0)):
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16): im.putpixel((x, y), r.choices(pal, w_)[0])
     return im
 
-def cut_tex(r, pal):
+def _old_cut_tex(r, pal):
     im = noise(r, pal)
     for y in range(16):
         for x in range(16):
@@ -62,7 +68,12 @@ def cut_tex(r, pal):
             elif tx == 6 or ty == 6: im.putpixel((x, y), pal[1])
     return im
 
-def door_top(r, pal):
+
+def cut_tex(r, pal):
+    t = vanilla.tex("cut_copper")
+    return vanilla.retone(t, pal[2][:3], .9) if t is not None else _old_cut_tex(r, pal)
+
+def _old_door_top(r, pal):
     im = noise(r, pal)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, pal[1])
@@ -72,7 +83,12 @@ def door_top(r, pal):
             im.putpixel((x0+dx, y0+3), pal[3])
     return im
 
-def door_bottom(r, pal):
+
+def door_top(r, pal):
+    t = vanilla.tex("iron_door_top")
+    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_top(r, pal)
+
+def _old_door_bottom(r, pal):
     im = noise(r, pal)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, pal[1])
@@ -81,7 +97,12 @@ def door_bottom(r, pal):
     for p in ((13, 7), (13, 8), (14, 7), (14, 8)): im.putpixel(p, pal[4])
     return im
 
-def door_item(r, pal):
+
+def door_bottom(r, pal):
+    t = vanilla.tex("iron_door_bottom")
+    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_bottom(r, pal)
+
+def _old_door_item(r, pal):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(1, 15):
         for x in range(4, 12):
@@ -95,7 +116,12 @@ def door_item(r, pal):
     im.putpixel((9, 8), pal[4]); im.putpixel((9, 9), pal[4])
     return im
 
-def trapdoor_tex(r, pal):
+
+def door_item(r, pal):
+    t = vanilla.tex("iron_door", "item")
+    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_door_item(r, pal)
+
+def _old_trapdoor_tex(r, pal):
     im = noise(r, pal)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, pal[1])
@@ -104,6 +130,11 @@ def trapdoor_tex(r, pal):
     for i in range(1, 15):
         im.putpixel((i, 1), pal[3]); im.putpixel((1, i), pal[3])
     return im
+
+
+def trapdoor_tex(r, pal):
+    t = vanilla.tex("iron_trapdoor")
+    return vanilla.retone(t, pal[2][:3]) if t is not None else _old_trapdoor_tex(r, pal)
 
 # ---------------------------------------------------------------- bookkeeping
 lang, tags = {}, {"pickaxe": [], "climbable": [], "doors": [], "trapdoors": [], "slabs": [], "stairs": [],

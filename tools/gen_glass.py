@@ -3,6 +3,7 @@
 for clear, tinted and all 16 stained glass types. Textures are generated; 26.x picks the render layer from the
 texture's transparency automatically.   Run:  python3 tools/gen_glass.py   (after the other generators)"""
 from common import *
+import vanilla
 
 COLORS = {"white": "ffffff", "orange": "d87f33", "magenta": "b24cd8", "light_blue": "6699d8", "yellow": "e5e533",
           "lime": "7fcc19", "pink": "f27fa5", "gray": "4c4c4c", "light_gray": "999999", "cyan": "4c7f99",
@@ -22,7 +23,7 @@ for c, h in COLORS.items():
 def canvas(t):
     return Image.new("RGBA", (16, 16), t[2])
 
-def framed(t):
+def _old_framed(t):
     _, _, inner, edge, frame, hi = t; im = canvas(t)
     for i in range(16):
         for k in (0, 1): 
@@ -32,7 +33,24 @@ def framed(t):
     for p in ((4, 4), (5, 4), (4, 5), (6, 6)): im.putpixel(p, hi)
     return im
 
-def cut(t):
+
+def _vt(t):
+    return vanilla.tex(t[1].split(":")[1])
+
+def _bc(v):
+    c = v.getpixel((0, 8)); return (c[0], c[1], c[2], 255)
+
+def framed(t):
+    v = _vt(t)
+    if v is None: return _old_framed(t)
+    im = v.copy(); b = _bc(v); lt = tuple(min(255, int(c * 1.12)) for c in b[:3]) + (255,)
+    for i in range(16):
+        for p in ((i, 0), (i, 15), (0, i), (15, i), (i, 1), (i, 14), (1, i), (14, i)): im.putpixel(p, b)
+    for i in range(2, 14):
+        for p in ((i, 2), (i, 13), (2, i), (13, i)): im.putpixel(p, lt)
+    return im
+
+def _old_cut(t):
     _, _, inner, edge, frame, hi = t; im = canvas(t)
     for y in range(16):
         for x in range(16):
@@ -42,7 +60,20 @@ def cut(t):
     for p in ((2, 2), (3, 2), (2, 3), (10, 2), (11, 2), (10, 3), (2, 10), (3, 10), (2, 11), (10, 10), (11, 10), (10, 11)): im.putpixel(p, hi)
     return im
 
-def vcut(t):
+
+def cut(t):
+    v = _vt(t)
+    if v is None: return _old_cut(t)
+    xs = [0, 2, 4, 6, 9, 11, 13, 15]
+    q = Image.new("RGBA", (8, 8))
+    for y in range(8):
+        for x in range(8): q.putpixel((x, y), v.getpixel((xs[x], xs[y])))
+    im = Image.new("RGBA", (16, 16))
+    for ox in (0, 8):
+        for oy in (0, 8): im.paste(q, (ox, oy))
+    return im
+
+def _old_vcut(t):
     _, _, inner, edge, frame, hi = t; im = canvas(t)
     for y in range(16):
         for x in (0, 5, 10): im.putpixel((x, y), edge)
@@ -51,7 +82,20 @@ def vcut(t):
         for y in (2, 3, 4): im.putpixel((x0 - 1 + 0, y), hi if x0 else hi)
     return im
 
-def hcut(t):
+
+def vcut(t):
+    v = _vt(t)
+    if v is None: return _old_vcut(t)
+    xs = [0, 4, 8, 11, 15]
+    s = Image.new("RGBA", (5, 16))
+    for y in range(16):
+        for x in range(5): s.putpixel((x, y), v.getpixel((xs[x], y)))
+    im = Image.new("RGBA", (16, 16))
+    for ox in (0, 5, 10): im.paste(s, (ox, 0))
+    for y in range(16): im.putpixel((15, y), v.getpixel((15, y)))
+    return im
+
+def _old_hcut(t):
     _, _, inner, edge, frame, hi = t; im = canvas(t)
     for x in range(16):
         for y in (0, 5, 10): im.putpixel((x, y), edge)
@@ -60,7 +104,20 @@ def hcut(t):
         for x in (2, 3, 4): im.putpixel((x, y0 - 1), hi)
     return im
 
-def trap(t, vertical):
+
+def hcut(t):
+    v = _vt(t)
+    if v is None: return _old_hcut(t)
+    ys = [0, 4, 8, 11, 15]
+    s = Image.new("RGBA", (16, 5))
+    for y in range(5):
+        for x in range(16): s.putpixel((x, y), v.getpixel((x, ys[y])))
+    im = Image.new("RGBA", (16, 16))
+    for oy in (0, 5, 10): im.paste(s, (0, oy))
+    for x in range(16): im.putpixel((x, 15), v.getpixel((x, 15)))
+    return im
+
+def _old_trap(t, vertical):
     _, _, inner, edge, frame, hi = t; im = canvas(t)
     for i in range(16):
         for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, frame)
@@ -69,6 +126,16 @@ def trap(t, vertical):
             im.putpixel((k, i) if vertical else (i, k), frame)
             im.putpixel((k+1, i) if vertical else (i, k+1), edge)
     for p in ((2, 2), (3, 2), (2, 3)): im.putpixel(p, hi)
+    return im
+
+
+def trap(t, vertical):
+    v = _vt(t)
+    if v is None: return _old_trap(t, vertical)
+    im = v.copy(); b = _bc(v)
+    for i in range(16):
+        for p in ((i, 0), (i, 15), (0, i), (15, i)): im.putpixel(p, b)
+        for k in (5, 10): im.putpixel((k, i) if vertical else (i, k), b)
     return im
 
 lang, java, trap_tags, rec = {}, [], [], []

@@ -38,6 +38,8 @@ public final class ModTabs {
                         GeneratedCharred.ALL.forEach(output::accept);
                         GeneratedPlants.ALL.forEach(output::accept);
                         output.accept(ModItems.BARK);
+                        output.accept(ModItems.PRICKLY_PEAR);
+                        output.accept(ModItems.SWEET_BERRY_PIE);
                         GeneratedPetBeds.ALL.forEach(output::accept);
                     })
                     .build());

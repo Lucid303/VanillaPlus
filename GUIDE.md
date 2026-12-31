@@ -54,3 +54,35 @@ Put 16x16 PNGs in `custom_textures/block/` or `custom_textures/item/` with the s
 ## Not done yet
 Copper filter hopper, pet behavior (sleeping/respawn at pet beds, per-animal saddles, a pet crafting block), new structures and biomes,
 /undo, favorite worlds, HUD options, new creatures and plants that need growth logic (flowering lily pads, lichen, prickly pears).
+
+## Added in update 26
+- **Glass panes** for every framed, cut, vertically cut and horizontally cut glass block: 6 of the glass block makes 16 panes.
+- **Saw Table**: any log or stripped log (or stem / bamboo block) makes 6 planks.
+- **Invisible item frame**: craft an item frame with a glass pane.
+- **/undo [count]** and **/redo [count]**: reverts or re-applies blocks you placed or broke by hand (up to 500 steps; chests and other block entities are not tracked).
+- Six more advancements in the Vanilla Plus tab.
+
+## Added in update 27
+- **Lichen**: glow lichen + green dye makes 2. Light green, gives no light.
+- **Flowering Lily Pad**: lily pad + any small flower.
+- **Prickly Pear**: breaking a cactus has a 30% chance to drop one. Edible.
+
+## Added in update 28
+- **Quicksand / Red Quicksand**: 8 sand (or red sand) around a water bucket makes 8. You sink and move slowly in it. It does not spawn naturally yet.
+- **Clock / compass HUD**: carry a clock to see the time, a compass to see your facing direction, in the top-left. Change it in Mods > Vanilla Plus > Config: on/off, text colour (hex), opacity.
+- **Fixed**: the Multitool crashed the game at startup in builds after update 16.
+
+## Added in update 29
+- **Copper bulb**: also craftable from 1 copper block + 4 redstone (gives 4).
+- **Sweet Berry Pie**: 3 sweet berries + sugar + egg.
+- **Deep Mud**: 8 mud around a water bucket. Like quicksand, you sink and slow down.
+- **Dispenser + axe**: a powered dispenser holding an axe strips the log in front of it and drops bark. (Dispensers already carve pumpkins with shears and place armor stands in vanilla.)
+
+## Added in update 30
+- **Cheap template copies**: any armor trim template or the netherite upgrade template can be duplicated with 1 diamond: put the template in the top middle, the diamond in the centre, and 7 of its usual base block around them (cobblestone, sandstone, terracotta, etc.). Gives 2.
+- **Cattail**: 1 sugar cane + 1 bone meal makes 2. A decorative water-edge plant.
+- **Wet Packed Mud**: packed mud + water bucket.
+- **Spyglass**: looking through it shows the mob's name and health under the crosshair.
+
+## Added in update 31
+- **Gold trim**: wearing any armor piece with a gold trim makes piglins stop targeting you (same effect as wearing gold armor).

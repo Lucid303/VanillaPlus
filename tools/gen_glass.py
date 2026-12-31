@@ -74,6 +74,30 @@ def trap(t, vertical):
 lang, java, trap_tags, rec = {}, [], [], []
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True)
 
+def pane(base_id, label, edge_rgba):
+    """Glass pane using the block texture of base_id."""
+    i = base_id + "_pane"
+    Image.new("RGBA", (16, 16), edge_rgba).save(f"{ASSETS}/textures/block/{i}_edge.png")
+    tx = {"pane": f"{MOD}:block/{base_id}", "edge": f"{MOD}:block/{i}_edge"}
+    for suf in ("post", "side", "side_alt", "noside", "noside_alt"):
+        wj(f"{ASSETS}/models/block/{i}_{suf}.json", {"parent": f"minecraft:block/template_glass_pane_{suf}", "textures": tx})
+    m = lambda suf: f"{MOD}:block/{i}_{suf}"
+    wj(f"{ASSETS}/blockstates/{i}.json", {"multipart": [
+        {"apply": {"model": m("post")}},
+        {"when": {"north": "true"}, "apply": {"model": m("side")}},
+        {"when": {"east": "true"}, "apply": {"model": m("side"), "y": 90}},
+        {"when": {"south": "true"}, "apply": {"model": m("side_alt")}},
+        {"when": {"west": "true"}, "apply": {"model": m("side_alt"), "y": 90}},
+        {"when": {"north": "false"}, "apply": {"model": m("noside")}},
+        {"when": {"east": "false"}, "apply": {"model": m("noside_alt")}},
+        {"when": {"south": "false"}, "apply": {"model": m("noside_alt"), "y": 90}},
+        {"when": {"west": "false"}, "apply": {"model": m("noside"), "y": 270}}]})
+    wj(f"{ASSETS}/models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/{base_id}"}})
+    item_def(i, f"{MOD}:item/{i}"); loot_self(i); lang[f"block.{MOD}.{i}"] = label + " Pane"
+    R(f"{i}_crafting", {"type": "minecraft:crafting_shaped", "category": "building", "key": {"B": N(base_id)},
+                        "pattern": ["BBB", "BBB"], "result": {"id": N(i), "count": 16}})
+    java.append(f'        add("{i}", IronBarsBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("glass_pane")));')
+
 def block(i, name, img):
     img.save(f"{ASSETS}/textures/block/{i}.png")
     wj(f"{ASSETS}/models/block/{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{i}"}})
@@ -109,6 +133,8 @@ for tid, t in TYPES.items():
     block(ids["cut"], f"Cut {name}", cut(t))
     block(ids["vcut"], f"Vertically Cut {name}", vcut(t))
     block(ids["hcut"], f"Horizontally Cut {name}", hcut(t))
+    for key, label in (("framed", f"Framed {name}"), ("cut", f"Cut {name}"), ("vcut", f"Vertically Cut {name}"), ("hcut", f"Horizontally Cut {name}")):
+        pane(ids[key], label, t[3])
     trapdoor(ids["vtrap"], f"Vertical {name} Trapdoor", trap(t, True))
     trapdoor(ids["htrap"], f"Horizontal {name} Trapdoor", trap(t, False))
     G = base_item
@@ -136,7 +162,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;

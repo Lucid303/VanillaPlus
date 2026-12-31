@@ -2,13 +2,16 @@ package com.vanillaplus;
 
 import java.util.List;
 
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -25,6 +28,10 @@ public class ModItems {
     public static final DeferredItem<Item> RAVAGER_TUSK = ITEMS.registerSimpleItem("ravager_tusk");
     public static final DeferredItem<Item> WITHER_BONE = ITEMS.registerSimpleItem("wither_bone");
     /** Dropped when a log is stripped with an axe; right-click a stripped log with it to put the bark back. */
+    public static final DeferredItem<Item> PRICKLY_PEAR = ITEMS.registerItem("prickly_pear",
+            props -> new Item(props.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build())));
+    public static final DeferredItem<Item> SWEET_BERRY_PIE = ITEMS.registerItem("sweet_berry_pie",
+            props -> new Item(props.food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.3F).build())));
     public static final DeferredItem<Item> BARK = ITEMS.registerSimpleItem("bark");
     public static final DeferredItem<WitheredBoneMealItem> WITHERED_BONE_MEAL =
             ITEMS.registerItem("withered_bone_meal", WitheredBoneMealItem::new);
@@ -46,17 +53,23 @@ public class ModItems {
 
     /** Pickaxe + axe + shovel + hoe in one: mines all four block types at diamond-tool speed. Right-click strips logs and makes paths. */
     public static final DeferredItem<Item> MULTITOOL = ITEMS.registerItem("multitool",
-            props -> new Item(props
+            props -> multitool(props));
+
+    private static Item multitool(Item.Properties props) {
+        // Same lookup vanilla tools use: it works while items register, before tags are bound.
+        HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+        return new Item(props
                     .component(DataComponents.MAX_STACK_SIZE, 1)
                     .component(DataComponents.MAX_DAMAGE, 2031)
                     .component(DataComponents.DAMAGE, 0)
                     .component(DataComponents.TOOL, new Tool(List.of(
-                            Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)),
-                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 8.0F),
-                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8.0F),
-                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 8.0F),
-                            Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(BlockTags.MINEABLE_WITH_HOE), 8.0F)),
-                            1.0F, 1, true))));
+                            Tool.Rule.deniesDrops(blocks.getOrThrow(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 8.0F),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8.0F),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 8.0F),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_HOE), 8.0F)),
+                            1.0F, 1, true)));
+    }
 
     static {
         // Block items for every ladder and the wither bone block.

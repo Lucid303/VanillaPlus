@@ -5,6 +5,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
@@ -15,7 +19,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public class VanillaPlus {
     public static final String MODID = "vanillaplus";
 
-    public VanillaPlus(IEventBus modEventBus) {
+    public VanillaPlus(IEventBus modEventBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        if (FMLEnvironment.getDist().isClient()) ClientHooks.register(container);
         GeneratedBlocks.init();
         GeneratedMetal.init();
         GeneratedNatural.init();
@@ -34,8 +40,10 @@ public class VanillaPlus {
         ModItems.ITEMS.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(DispenserAxe::register));
         modEventBus.addListener(this::addBlockEntityBlocks);
         NeoForge.EVENT_BUS.register(new GameplayEvents());
+        NeoForge.EVENT_BUS.register(new UndoRedo());
     }
 
     /** Our barrels and jukeboxes reuse the vanilla block entities, so they must be added as valid blocks. */

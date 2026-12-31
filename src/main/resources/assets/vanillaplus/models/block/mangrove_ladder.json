@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/ladder",
-  "textures": {
-    "particle": "vanillaplus:block/mangrove_ladder",
-    "texture": "vanillaplus:block/mangrove_ladder"
-  }
-}

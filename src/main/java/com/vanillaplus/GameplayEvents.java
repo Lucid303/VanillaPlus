@@ -1,5 +1,9 @@
 package com.vanillaplus;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -232,6 +236,19 @@ public class GameplayEvents {
         }
         for (Direction direction : Direction.values()) {
             if (level.getBlockState(pos.relative(direction)).is(BlockTags.WOOL)) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+    }
+
+    /** Armor with a gold trim makes piglins leave you alone, like wearing gold armor does. */
+    @SubscribeEvent
+    public void onPiglinTarget(LivingChangeTargetEvent event) {
+        if (!(event.getEntity() instanceof Piglin) || !(event.getNewAboutToBeSetTarget() instanceof Player player)) return;
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ArmorTrim trim = player.getItemBySlot(slot).get(DataComponents.TRIM);
+            if (trim != null && "minecraft:gold".equals(trim.material().getRegisteredName())) {
                 event.setCanceled(true);
                 return;
             }

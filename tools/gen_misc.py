@@ -32,7 +32,13 @@ adv("bookshelf", N("birch_bookshelf"), "Every Wood Has a Story", "Craft a booksh
 adv("rusted_iron", N("rusted_cut_iron"), "Maintenance Required", "Let cut iron rust all the way through", "root", [N("rusted_cut_iron")], "goal")
 adv("dirt_layer", N("dirt_layer"), "Spread Thin", "Get a dirt layer", "root", [N("dirt_layer")])
 adv("elytra_chestplate", N("elytra_chestplate"), "Wings of Steel", "Craft an Elytra Chestplate", "root", [N("elytra_chestplate")], "challenge")
-print("misc: 2 anvil recipes, 10 advancements")
+adv("multitool", N("multitool"), "Swiss Army Pickaxe", "Craft a Multitool", "root", [N("multitool")])
+adv("pet_bed", N("white_pet_bed"), "Sweet Dreams", "Craft a pet bed", "root", [N("white_pet_bed")])
+adv("charred_log", N("charred_log"), "Fire Cured", "Cook a log into a charred log on a campfire", "root", [N("charred_log")])
+adv("bark", N("bark"), "Barking Up the Right Tree", "Strip a log to get bark", "root", [N("bark")])
+adv("dead_leaves", N("dead_oak_leaves"), "Autumn Years", "Get dead leaves", "root", [N("dead_oak_leaves")])
+adv("diamond_wolf_armor", N("diamond_wolf_armor"), "Best Defense", "Craft diamond wolf armor", "root", [N("diamond_wolf_armor")], "goal")
+print("misc: 2 anvil recipes, 16 advancements")
 
 # ---- Saw Table (the stonecutter, renamed) can also cut wood and glass ----
 wj(f"{RES}/assets/minecraft/lang/en_us.json", {"block.minecraft.stonecutter": "Saw Table", "container.stonecutter": "Saw Table"})
@@ -47,3 +53,12 @@ print("saw table: renamed + 24 sawing recipes")
 merge_lang({"itemGroup.vanillaplus.stone": "Vanilla Plus: Stone & Glass",
             "itemGroup.vanillaplus.wood": "Vanilla Plus: Wood & Plants",
             "itemGroup.vanillaplus.metal": "Vanilla Plus: Metal & Gear"})
+
+# ---- Saw Table: logs into planks ----
+for wd, log in (("oak", "oak_log"), ("spruce", "spruce_log"), ("birch", "birch_log"), ("jungle", "jungle_log"), ("acacia", "acacia_log"),
+                ("dark_oak", "dark_oak_log"), ("mangrove", "mangrove_log"), ("cherry", "cherry_log"), ("pale_oak", "pale_oak_log"),
+                ("bamboo", "bamboo_block"), ("crimson", "crimson_stem"), ("warped", "warped_stem")):
+    for src in (log, "stripped_" + log):
+        R(f"{wd}_planks_from_{src}_sawing", {"type": "minecraft:stonecutting", "ingredient": f"minecraft:{src}",
+                                             "result": {"id": f"minecraft:{wd}_planks", "count": 6}})
+print("saw table: logs to planks")

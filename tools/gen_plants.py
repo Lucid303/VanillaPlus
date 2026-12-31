@@ -52,12 +52,7 @@ def _brown_ramp(col):
 def _dead(col, r, tree="oak"):
     t = vanilla.tex(TPL.get(tree, f"{tree}_leaves"))
     if t is None: return dead_leaves(col, r)
-    out = vanilla.ramp_map(t, _brown_ramp(col))
-    dark = tuple(int(c * .55) for c in tuple(int(col[i:i+2], 16) for i in (0, 2, 4))) + (255,)
-    for y in range(16):          # no see-through holes: the gaps become deep brown shadow
-        for x in range(16):
-            if out.getpixel((x, y))[3] < 255: out.putpixel((x, y), dark)
-    return out
+    return vanilla.ramp_map(t, _brown_ramp(col))   # same pixels and transparency as the vanilla leaf, only the colour changes
 
 for tree, (name, col) in LEAVES.items():
     i = f"dead_{tree}_leaves"

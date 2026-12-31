@@ -108,3 +108,7 @@ Metal textures (gold, iron, copper, netherite) are recoloured with the colour ra
 - Rusting iron stages are now named like copper: Cut, Exposed, Weathered, Oxidized.
 - Dead leaves are solid brown with no see-through holes. Netherite bars are darker, gold small parts brighter.
 
+## Update 37
+- The vanilla Hopper, Lantern, Soul Lantern and Chain now use the iron-block colours (same as iron doors and trapdoors) and are renamed Iron Hopper, Iron Lantern, Iron Soul Lantern and Iron Chain. The separate mod iron hopper was removed. Gold and netherite bars, chains, lanterns and hoppers use their own block's colours.
+- Dead leaves are the exact vanilla leaf textures (same pixels and transparency) recoloured brown.
+

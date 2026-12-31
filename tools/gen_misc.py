@@ -41,7 +41,7 @@ adv("diamond_wolf_armor", N("diamond_wolf_armor"), "Best Defense", "Craft diamon
 print("misc: 2 anvil recipes, 16 advancements")
 
 # ---- Saw Table (the stonecutter, renamed) can also cut wood and glass ----
-wj(f"{RES}/assets/minecraft/lang/en_us.json", {"block.minecraft.stonecutter": "Saw Table", "container.stonecutter": "Saw Table"})
+wj(f"{RES}/assets/minecraft/lang/en_us.json", {"block.minecraft.stonecutter": "Saw Table", "container.stonecutter": "Saw Table", "block.minecraft.lantern": "Iron Lantern", "block.minecraft.soul_lantern": "Iron Soul Lantern", "block.minecraft.hopper": "Iron Hopper", "block.minecraft.chain": "Iron Chain"})
 WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped", "poplar"]
 for wd in WOODS:
     for part, cnt in (("slab", 2), ("stairs", 1)):

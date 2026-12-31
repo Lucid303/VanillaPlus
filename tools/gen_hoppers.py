@@ -5,7 +5,6 @@ from common import *
 import vanilla
 
 HOPPERS = {  # id: (display, colour, ingot, speed)
-    "iron": ("Iron", "b4b4b4", "minecraft:iron_ingot", 1),
     "gold": ("Gold", "eab93a", "minecraft:gold_ingot", 2),
     "netherite": ("Netherite", "4d474e", "minecraft:netherite_ingot", 4),
 }
@@ -122,3 +121,11 @@ public final class GeneratedHoppers {{
 """)
 print("hoppers: iron 1x, gold 2x, netherite 4x")
 
+
+
+# ---- the vanilla hopper is the Iron Hopper: same iron-block colours as the iron door and trapdoor ----
+_mc = f"{RES}/assets/minecraft/textures"
+os.makedirs(f"{_mc}/block", exist_ok=True); os.makedirs(f"{_mc}/item", exist_ok=True)
+for _n, _f in (("hopper_outside", "block"), ("hopper_inside", "block"), ("hopper", "item")):
+    _t = vanilla.tex(_n, _f)
+    if _t is not None: vanilla.iron_tone(_t).save(f"{_mc}/{_f}/{_n}.png")

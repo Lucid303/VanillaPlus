@@ -41,7 +41,7 @@ def _metal_retone0(t, base):
     """Recolour only the grey metal parts of a lantern texture (leave the flame alone)."""
     ref = vanilla.metal_ref(base)
     if ref is not None:
-        return vanilla.ramp_lum(t, ref, lambda p: (max(p[:3]) - min(p[:3])) < 40)
+        return vanilla.ramp_map(t, ref, lambda p: (max(p[:3]) - min(p[:3])) < 40)
     mid = vanilla.hexrgb(base)
     metal = [p for p in t.getdata() if p[3] > 0 and (max(p[:3]) - min(p[:3])) < 40]
     if not metal: return t
@@ -74,7 +74,7 @@ def _old_lantern_item(base, glow):
 
 def lantern_item(base, glow):
     t = vanilla.tex("lantern", "item")
-    return _metal_retone(t, base, 1.4 if base == "eab93a" else 1.0) if t is not None else _old_lantern_item(base, glow)
+    return _metal_retone(t, base, 1.0) if t is not None else _old_lantern_item(base, glow)
 
 def _old_chain_tex(base, r):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -195,3 +195,13 @@ public final class GeneratedLanterns {{
 }}
 """)
 print("lanterns + chains: gold, netherite")
+
+
+# ---- vanilla lantern / soul lantern / iron chain: recoloured to match the rest of the iron set ----
+_mc = f"{RES}/assets/minecraft/textures"
+os.makedirs(f"{_mc}/block", exist_ok=True); os.makedirs(f"{_mc}/item", exist_ok=True)
+_metal = lambda p: (max(p[:3]) - min(p[:3])) < 40
+for _n, _f, _pred in (("lantern", "block", _metal), ("soul_lantern", "block", _metal), ("lantern", "item", _metal), ("soul_lantern", "item", _metal),
+                      ("iron_chain", "block", None), ("iron_chain", "item", None)):
+    _t = vanilla.tex(_n, _f)
+    if _t is not None: vanilla.iron_tone(_t, _pred).save(f"{_mc}/{_f}/{_n}.png")

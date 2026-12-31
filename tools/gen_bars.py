@@ -23,7 +23,7 @@ def _old_bars_tex(base, r):
 def bars_tex(base, r):
     t = vanilla.tex("iron_bars")
     if t is None: return _old_bars_tex(base, r)
-    return vanilla.gain(vanilla.metal_tone(t, base, absolute=True), {"4d474e": .5, "eab93a": .8}.get(base, 1.0))
+    return vanilla.metal_tone(t, base)
 
 for metal, (name, base, ingot, tier) in METALS.items():
     i = f"{metal}_bars"; r = rnd(i)

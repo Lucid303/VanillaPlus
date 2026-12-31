@@ -137,10 +137,7 @@ def metal_ref(base_hex):
 def metal_tone(tpl, base_hex, pred=None, fallback_contrast=1.0, absolute=False):
     ref = metal_ref(base_hex)
     if ref is not None:
-        if absolute:
-            if ref is tex("iron_block"): return tpl      # the vanilla iron items are the template itself
-            return ramp_lum(tpl, ref, pred, scale0=1.9 if ref is tex("gold_block") else 1.0)
-        return ramp_map(tpl, ref, pred)
+        return ramp_map(tpl, ref, pred)   # same ramp as the metal's block, so everything of one metal matches
     return retone(tpl, hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3]), fallback_contrast)
 
 
@@ -197,3 +194,9 @@ def ramp_image(colors):
     im = Image.new("RGBA", (len(colors), 1))
     for i, c in enumerate(colors): im.putpixel((i, 0), tuple(c[:3]) + (255,))
     return im
+
+
+def iron_tone(tpl, pred=None):
+    """Recolour a vanilla (dark) iron item with the light iron-block ramp, so it matches the iron doors and trapdoors."""
+    ref = tex("iron_block")
+    return tpl if ref is None or tpl is None else gain(ramp_map(tpl, ref, pred), 0.78, pred)

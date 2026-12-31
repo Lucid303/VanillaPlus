@@ -86,6 +86,19 @@ for y in range(5, 14):                       # wings
     for k in range(1, max(2, reach)):
         for x in (4 - k - 0, 11 + k):
             if 0 <= x < 16: im.putpixel((x, y), WING_L if y < 8 else WING if (x + y) % 2 else WING_D)
+_ely, _ic = vanilla.tex("elytra", "item"), vanilla.tex("iron_chestplate", "item")
+if _ely is not None and _ic is not None:   # chestplate torso in front of the elytra wings
+    _tor = vanilla.retone(_ic, (104, 101, 118), 1.0)
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            q = _ely.getpixel((x, y))
+            nx = x - 1 if x < 8 else x + 1
+            if q[3] > 0 and 0 <= nx < 16: im.putpixel((nx, y), q)
+    for y in range(16):
+        for x in range(5, 11):
+            q = _tor.getpixel((x, y))
+            if q[3] > 0: im.putpixel((x, y), q)
 im.save(f"{TEX_I}/elytra_chestplate.png"); flat_item("elytra_chestplate", "Elytra Chestplate")
 wj(f"{ASSETS}/equipment/elytra_chestplate.json", {"layers": {
     "humanoid": [{"texture": "minecraft:netherite"}],
@@ -130,6 +143,13 @@ for (x, y) in ((11, 5), (12, 5), (12, 6), (13, 6), (13, 7), (12, 7), (11, 6)):  
     im.putpixel((x, y), D2 if y < 6 else D3)
 for (x, y) in ((9, 6), (9, 7), (8, 7), (8, 8), (9, 8)):                                                              # shovel tip
     im.putpixel((x, y), D3)
+_pk, _ax = vanilla.tex("diamond_pickaxe", "item"), vanilla.tex("diamond_axe", "item")
+if _pk is not None and _ax is not None:   # a pickaxe with an axe blade added inside the head
+    im = _pk.copy()
+    for y in range(16):
+        for x in range(16):
+            q = _ax.getpixel((x, y))
+            if im.getpixel((x, y))[3] == 0 and q[3] > 0 and q[1] > q[0] + 25 and q[2] > q[0] + 15: im.putpixel((x, y), q)
 im.save(f"{TEX_I}/multitool.png"); flat_item("multitool", "Multitool")
 R("multitool_crafting", {"type": "minecraft:crafting_shapeless", "category": "equipment",
     "ingredients": ["minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:netherite_ingot"],

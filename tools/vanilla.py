@@ -131,9 +131,48 @@ def metal_ref(base_hex):
         m = median_color(t)
         d = sum(abs(b[i] - m[i]) for i in range(3))
         if d < bd: best, bd = t, d
-    return best if bd < 140 else None
+    return best if bd < 60 else None
 
-def metal_tone(tpl, base_hex, pred=None, fallback_contrast=1.0):
+def metal_tone(tpl, base_hex, pred=None, fallback_contrast=1.0, absolute=False):
     ref = metal_ref(base_hex)
-    if ref is not None: return ramp_map(tpl, ref, pred)
+    if ref is not None:
+        return ramp_lum(tpl, ref, pred) if absolute else ramp_map(tpl, ref, pred)
     return retone(tpl, hexrgb(base_hex) if isinstance(base_hex, str) else tuple(base_hex[:3]), fallback_contrast)
+
+
+def ramp_lum(tpl, ref, pred=None, normalize=False):
+    """Recolour tpl with the colour ramp of ref, matching by brightness (not rank).
+    normalize=True first scales the template so its median brightness equals the ref's (hue from ref, contrast from tpl).
+    Brightness beyond the ref's range is extrapolated by scaling the nearest end colour."""
+    refpx = sorted(((lum(p), p[:3]) for p in ref.getdata() if p[3] > 0), key=lambda q: q[0])
+    sel = [p for p in tpl.getdata() if p[3] > 0 and (pred is None or pred(p))]
+    if not refpx or not sel: return tpl
+    ls = [q[0] for q in refpx]
+    scale = 1.0
+    if normalize:
+        tm = sorted(lum(p) for p in sel)[len(sel) // 2]
+        scale = ls[len(ls) // 2] / max(1.0, tm)
+    out = tpl.copy()
+    for y in range(tpl.size[1]):
+        for x in range(tpl.size[0]):
+            p = tpl.getpixel((x, y))
+            if p[3] == 0 or (pred is not None and not pred(p)): continue
+            l = lum(p) * scale
+            if l < ls[0]:
+                c = refpx[0][1]; f = l / max(1.0, ls[0])
+            elif l > ls[-1]:
+                c = refpx[-1][1]; f = l / max(1.0, ls[-1])
+            else:
+                i = bisect.bisect_left(ls, l); i = min(i, len(ls) - 1)
+                if i > 0 and abs(ls[i - 1] - l) < abs(ls[i] - l): i -= 1
+                c = refpx[i][1]; f = 1.0
+            out.putpixel((x, y), (min(255, int(c[0] * f)), min(255, int(c[1] * f)), min(255, int(c[2] * f)), p[3]))
+    return out
+
+def _woodlike(p): return p[0] >= p[1] >= p[2] and p[0] - p[2] >= 14
+
+def wood_tone(tpl, wood):
+    """Recolour an oak-coloured template with the real planks palette of `wood`."""
+    ref = tex(f"{wood}_planks")
+    if ref is None or tpl is None: return None
+    return ramp_lum(tpl, ref, _woodlike, True)

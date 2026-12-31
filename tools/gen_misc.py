@@ -28,7 +28,7 @@ adv("ravager_tusk", N("ravager_tusk"), "Tusk Collector", "Defeat a ravager and t
 adv("wither_bone", N("wither_bone"), "Brittle Bones", "Get a wither bone from a wither skeleton", "root", [N("wither_bone")], "goal")
 adv("framed_glass", N("framed_glass"), "Picture Perfect", "Craft framed glass", "root", [N("framed_glass")])
 adv("bookshelf", N("birch_bookshelf"), "Every Wood Has a Story", "Craft a bookshelf from a wood other than oak", "root",
-    [N(f"{w}_bookshelf") for w in ("spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped")])
+    [N(f"{w}_bookshelf") for w in ("spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped", "poplar")])
 adv("rusted_iron", N("rusted_cut_iron"), "Maintenance Required", "Let cut iron rust all the way through", "root", [N("rusted_cut_iron")], "goal")
 adv("dirt_layer", N("dirt_layer"), "Spread Thin", "Get a dirt layer", "root", [N("dirt_layer")])
 adv("elytra_chestplate", N("elytra_chestplate"), "Wings of Steel", "Craft an Elytra Chestplate", "root", [N("elytra_chestplate")], "challenge")
@@ -42,12 +42,12 @@ print("misc: 2 anvil recipes, 16 advancements")
 
 # ---- Saw Table (the stonecutter, renamed) can also cut wood and glass ----
 wj(f"{RES}/assets/minecraft/lang/en_us.json", {"block.minecraft.stonecutter": "Saw Table", "container.stonecutter": "Saw Table"})
-WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"]
+WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped", "poplar"]
 for wd in WOODS:
     for part, cnt in (("slab", 2), ("stairs", 1)):
         R(f"{wd}_{part}_from_planks_sawing", {"type": "minecraft:stonecutting", "ingredient": f"minecraft:{wd}_planks",
                                               "result": {"id": f"minecraft:{wd}_{part}", "count": cnt}})
-print("saw table: renamed + 24 sawing recipes")
+print("saw table: renamed + 26 sawing recipes")
 
 # ---- creative tab names ----
 merge_lang({"itemGroup.vanillaplus.stone": "Vanilla Plus: Stone & Glass",
@@ -57,7 +57,7 @@ merge_lang({"itemGroup.vanillaplus.stone": "Vanilla Plus: Stone & Glass",
 # ---- Saw Table: logs into planks ----
 for wd, log in (("oak", "oak_log"), ("spruce", "spruce_log"), ("birch", "birch_log"), ("jungle", "jungle_log"), ("acacia", "acacia_log"),
                 ("dark_oak", "dark_oak_log"), ("mangrove", "mangrove_log"), ("cherry", "cherry_log"), ("pale_oak", "pale_oak_log"),
-                ("bamboo", "bamboo_block"), ("crimson", "crimson_stem"), ("warped", "warped_stem")):
+                ("bamboo", "bamboo_block"), ("crimson", "crimson_stem"), ("warped", "warped_stem"), ("poplar", "poplar_log")):
     for src in (log, "stripped_" + log):
         R(f"{wd}_planks_from_{src}_sawing", {"type": "minecraft:stonecutting", "ingredient": f"minecraft:{src}",
                                              "result": {"id": f"minecraft:{wd}_planks", "count": 6}})

@@ -24,6 +24,7 @@ WOODS = {
     "bamboo":   ("Bamboo",   "c4b04c", "minecraft:bamboo_planks"),
     "crimson":  ("Crimson",  "7a3b57", "minecraft:crimson_planks"),
     "warped":   ("Warped",   "2f7a74", "minecraft:warped_planks"),
+    "poplar":   ("Poplar",   "9c9086", "minecraft:poplar_planks"),
 }
 
 def w(path, text):
@@ -42,9 +43,8 @@ def shade(hexs, k):
 import vanilla
 def make_ladder(base):
     wood = {b: w_ for w_, (_, b, _p) in WOODS.items()}.get(base)
-    t, op, wp = vanilla.tex("ladder"), vanilla.tex("oak_planks"), vanilla.tex(f"{wood}_planks") if wood else None
-    if t is not None and op is not None and wp is not None:
-        return vanilla.tint(t, vanilla.median_color(op), vanilla.median_color(wp))
+    r_ = vanilla.wood_tone(vanilla.tex("ladder"), wood) if wood else None
+    if r_ is not None: return r_
     return _make_ladder_old(base)
 
 def _make_ladder_old(base):

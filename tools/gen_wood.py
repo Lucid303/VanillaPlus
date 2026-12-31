@@ -8,7 +8,7 @@ WOODS = {  # id: (display, base colour, planks item)
     "spruce": ("Spruce", "7d5c35"), "birch": ("Birch", "a8975f"), "jungle": ("Jungle", "a97b57"),
     "acacia": ("Acacia", "a9633a"), "dark_oak": ("Dark Oak", "4f3418"), "mangrove": ("Mangrove", "7a3b3b"),
     "cherry": ("Cherry", "d9a39f"), "pale_oak": ("Pale Oak", "d8cdc0"), "bamboo": ("Bamboo", "c4b04c"),
-    "crimson": ("Crimson", "7a3b57"), "warped": ("Warped", "2f7a74"),
+    "crimson": ("Crimson", "7a3b57"), "warped": ("Warped", "2f7a74"), "poplar": ("Poplar", "9c9086"),
 }
 BOOKS = ["8b2f2f", "6b4a2b", "4a6b3a", "3a4f8b", "c9a43a", "6b3a8b", "8b5a2f", "2f6b6b"]
 
@@ -83,10 +83,7 @@ def jukebox_top(base, r):
 # ---- vanilla-template versions (used when the Minecraft jar is available) ----
 BASE2WOOD = {b: w_ for w_, (_, b) in WOODS.items()}
 def _wood_tint(tpl_name, base):
-    wood = BASE2WOOD[base]
-    t, op, wp = vanilla.tex(tpl_name), vanilla.tex("oak_planks"), vanilla.tex(f"{wood}_planks")
-    if t is None or op is None or wp is None: return None
-    return vanilla.tint(t, vanilla.median_color(op), vanilla.median_color(wp))
+    return vanilla.wood_tone(vanilla.tex(tpl_name), BASE2WOOD[base])
 
 _old_side, _old_bside, _old_btop, _old_bopen, _old_jside, _old_jtop = side_tex, barrel_side, barrel_top, barrel_top_open, jukebox_side, jukebox_top
 def side_tex(base, r):
@@ -103,6 +100,7 @@ def side_tex(base, r):
 def barrel_side(base, r): return _wood_tint("barrel_side", base) or _old_bside(base, r)
 def barrel_top(base, r): return _wood_tint("barrel_top", base) or _old_btop(base, r)
 def barrel_top_open(base, r): return _wood_tint("barrel_top_open", base) or _old_bopen(base, r)
+def barrel_bottom(base, r): return _wood_tint("barrel_bottom", base) or _old_btop(base, r)
 def jukebox_side(base, r): return _wood_tint("jukebox_side", base) or _old_jside(base, r)
 def jukebox_top(base, r): return _wood_tint("jukebox_top", base) or _old_jtop(base, r)
 
@@ -129,7 +127,7 @@ for wood, (name, base) in WOODS.items():
 
     # ---- barrel ----
     b = f"{wood}_barrel"; rb = rnd(b)
-    for suffix, img in (("side", barrel_side(base, rb)), ("top", barrel_top(base, rb)), ("bottom", barrel_top(base, rb)), ("top_open", barrel_top_open(base, rb))):
+    for suffix, img in (("side", barrel_side(base, rb)), ("top", barrel_top(base, rb)), ("bottom", barrel_bottom(base, rb)), ("top_open", barrel_top_open(base, rb))):
         img.save(f"{ASSETS}/textures/block/{b}_{suffix}.png")
     tx = {"particle": f"{MOD}:block/{b}_side", "bottom": f"{MOD}:block/{b}_bottom", "side": f"{MOD}:block/{b}_side"}
     wj(f"{ASSETS}/models/block/{b}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": dict(tx, top=f"{MOD}:block/{b}_top")})

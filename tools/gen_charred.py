@@ -5,8 +5,8 @@ from common import *
 import vanilla
 
 def h(s): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4)) + (255,)
-CH = [h(c) for c in ("171615", "24221f", "322f2b", "443f3a", "5a544d")]   # char black -> ash grey
-EMBER = h("c4602a")
+CH = [tuple(int(v_ * .5) for v_ in h(c)[:3]) + (255,) for c in ("171615", "24221f", "322f2b", "443f3a", "5a544d")]   # char black -> ash grey, 50% darker   # char black -> ash grey
+EMBER = CH[1]   # no orange ember pixels
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True); os.makedirs(f"{ASSETS}/textures/item", exist_ok=True)
 
 def _old_planks(r):

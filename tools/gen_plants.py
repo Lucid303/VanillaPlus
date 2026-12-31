@@ -6,9 +6,12 @@ import vanilla
 LEAVES = {  # id: (display, dead colour)
     "oak": ("Oak", "6b5a2e"), "spruce": ("Spruce", "4b3b28"), "birch": ("Birch", "a08a4a"), "jungle": ("Jungle", "5e4a2a"),
     "acacia": ("Acacia", "7a5a2a"), "dark_oak": ("Dark Oak", "3f2f1c"), "mangrove": ("Mangrove", "5a3a24"),
-    "cherry": ("Cherry", "b89a8a"), "pale_oak": ("Pale Oak", "9a9488"), "azalea": ("Azalea", "5a4a2e"),
-    "flowering_azalea": ("Flowering Azalea", "6a4a4e"),
+    "cherry": ("Cherry", "8f6b57"), "pale_oak": ("Pale Oak", "8a7a68"), "azalea": ("Azalea", "5a4a2e"),
+    "flowering_azalea": ("Flowering Azalea", "5a4a2e"), "poplar": ("Poplar", "7a5a30"),
 }
+TPL = {"flowering_azalea": "azalea_leaves", "poplar": "yellow_poplar_leaves"}   # flower-free templates
+VBLOCK = {"poplar": "yellow_poplar_leaves"}
+SMOKE = {"poplar": ["minecraft:yellow_poplar_leaves", "minecraft:orange_poplar_leaves", "minecraft:red_poplar_leaves"]}
 lang, java = {}, []
 os.makedirs(f"{ASSETS}/textures/block", exist_ok=True)
 
@@ -36,20 +39,21 @@ def dead_leaves(base, r):
             im.putpixel((x, y), shade(base, k))
     return im
 
-def _dead(col, r):
-    t = vanilla.tex("oak_leaves")
+def _dead(col, r, tree="oak"):
+    t = vanilla.tex(TPL.get(tree, f"{tree}_leaves"))
     if t is None: return dead_leaves(col, r)
     return vanilla.retone(t, tuple(int(col[i:i+2], 16) for i in (0, 2, 4)), 1.0)
 
 for tree, (name, col) in LEAVES.items():
     i = f"dead_{tree}_leaves"
-    _dead(col, rnd(i)).save(f"{ASSETS}/textures/block/{i}.png")
+    _dead(col, rnd(i), tree).save(f"{ASSETS}/textures/block/{i}.png")
     wj(f"{ASSETS}/models/block/{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{i}"}})
     wj(f"{ASSETS}/blockstates/{i}.json", {"variants": {"": {"model": f"{MOD}:block/{i}"}}})
     item_def(i, f"{MOD}:block/{i}"); loot_self(i); lang[f"block.{MOD}.{i}"] = f"Dead {name} Leaves"
-    R(f"{i}_smoking", {"type": "minecraft:smoking", "category": "misc", "ingredient": f"minecraft:{tree}_leaves",
+    R(f"{i}_smoking", {"type": "minecraft:smoking", "category": "misc", "ingredient": SMOKE.get(tree, f"minecraft:{tree}_leaves"),
                         "result": {"id": N(i)}, "experience": 0.1, "cookingtime": 100})
-    java.append(f'        add("{i}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{tree}_leaves")));')
+    _vb = VBLOCK.get(tree, f"{tree}_leaves")
+    java.append(f'        add("{i}", Block::new, () -> BlockBehaviour.Properties.ofFullCopy(Vanilla.block("{_vb}")));')
 
 # hay carpet (vanilla hay texture, vanilla carpet model)
 wj(f"{ASSETS}/models/block/hay_carpet.json", {"parent": "minecraft:block/carpet", "textures": {"wool": "minecraft:block/hay_block_side"}})
@@ -128,7 +132,7 @@ for qid, qname, base, sandid in (("quicksand", "Quicksand", "c8b878", "sand"), (
     for _ in range(10):
         x, y = r.randint(0, 14), r.randint(0, 14); im.putpixel((x, y), shade(base, .5)); im.putpixel((x+1, y), shade(base, .55))
     _t = vanilla.tex(sandid)
-    if _t is not None: im = vanilla.retone(_t, tuple(int(c * .86) for c in tuple(int(base[i:i+2], 16) for i in (0, 2, 4))), 1.0)
+    if _t is not None: im = vanilla.retone(_t, (46, 44, 49) if qid == "deep_mud" else tuple(int(c * .86) for c in tuple(int(base[i:i+2], 16) for i in (0, 2, 4))), 1.0)
     im.save(f"{ASSETS}/textures/block/{qid}.png")
     wj(f"{ASSETS}/models/block/{qid}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{qid}"}})
     wj(f"{ASSETS}/blockstates/{qid}.json", {"variants": {"": {"model": f"{MOD}:block/{qid}"}}})

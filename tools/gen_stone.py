@@ -35,10 +35,25 @@ STONES = {
     "smooth_basalt": dict(name="Smooth Basalt", base="minecraft:smooth_basalt", pal=P("232226", "2b2a2f", "343338", "3e3d42", "49484e"), face="skeleton", map="COLOR_BLACK"),
     "end_stone":  dict(name="End Stone",  base="minecraft:end_stone",  pal=P("c9c7a0", "d6d4ab", "e2e0b4", "ece8c0", "f4f1cb"), face="spider",   map="SAND"),
     "netherrack": dict(name="Netherrack", base="minecraft:netherrack", pal=P("5a2323", "6c2b2b", "7e3434", "914040", "a44c4c"), face="ghast",    map="NETHER"),
+    "nether_brick":     dict(name="Nether",     base="minecraft:nether_bricks",     pal=P("1e0f12", "2a1519", "30181c", "3d1f24", "4a272d"), face="skeleton", map="NETHER"),
+    "red_nether_brick": dict(name="Red Nether", base="minecraft:red_nether_bricks", pal=P("2a0304", "3a0405", "440507", "52070a", "60090c"), face="blaze", map="NETHER"),
+    "purpur":           dict(name="Purpur",     base="minecraft:purpur_block",      pal=P("8a618a", "9c709c", "ac7bac", "bb8bbb", "ca9bca"), face="enderman", map="COLOR_MAGENTA"),
 }
+# Mid tones of the vanilla families come from the real vanilla textures, so the new shapes match their base block.
+_VBASE = {"nether_brick": "nether_bricks", "red_nether_brick": "red_nether_bricks", "purpur": "purpur_block"}
+def _retune_from_vanilla():
+    for k, S_ in STONES.items():
+        if S_.get("new"): continue
+        t_ = vanilla.tex(_VBASE.get(k, k))
+        if t_ is None: continue
+        m_ = vanilla.median_color(t_)[:3]
+        if k == "blackstone": m_ = (40, 37, 38)   # neutral dark grey (the raw median skews brown)
+        S_["pal"] = [tuple(min(255, int(c * f)) for c in m_) + (255,) for f in (.62, .8, 1.0, 1.15, 1.3)]
 SHAPES = ["rough", "cobbled", "large_bricks", "small_bricks", "tiles", "pillar", "chiseled", "cut", "polished"]
 STATES = [None, "mossy", "cracked"]
 DERIVE_SHAPES = {None, "rough", "cobbled", "large_bricks", "small_bricks", "tiles", "cut", "polished"}
+
+_retune_from_vanilla()
 
 FACES = {
     "creeper":  ["........", ".XX..XX.", ".XX..XX.", "...XX...", "..XXXX..", "..XXXX..", "..X..X..", "........"],
@@ -251,18 +266,22 @@ def v_shape(stone, shape):
     S = STONES[stone]; mid = S["pal"][2][:3]
     t = vanilla.tex(VTPL[shape])
     if t is None: return None
-    side = vanilla.retone(t, mid)
+    ct = 1.0 + max(0.0, 90 - vanilla.lum(mid)) / 40.0   # dark families need extra contrast to keep the pattern readable
+    side = vanilla.retone(t, mid, ct)
     end = None
-    if shape == "pillar": end = vanilla.retone(vanilla.tex("quartz_pillar_top"), mid)
-    elif shape in ("chiseled", "cut"): end = vanilla.retone(vanilla.tex("polished_andesite"), mid)
+    if shape == "pillar": end = vanilla.retone(vanilla.tex("quartz_pillar_top"), mid, ct)
+    elif shape in ("chiseled", "cut"): end = vanilla.retone(vanilla.tex("polished_andesite"), mid, ct)
     if shape == "chiseled":  # replace the centre square with this stone's carved face
+        px = [(fx, fy) for fy, row in enumerate(FACES[S["face"]]) for fx, ch in enumerate(row) if ch == "X"]
+        x0, x1 = min(p[0] for p in px), max(p[0] for p in px); y0, y1 = min(p[1] for p in px), max(p[1] for p in px)
+        ox, oy = (16 - (x1 - x0 + 1)) // 2 - x0, (16 - (y1 - y0 + 1)) // 2 - y0   # centre the face in the block
+        lo_x, hi_x = min(5, 8 - (x1 - x0 + 2) // 2), max(10, 7 + (x1 - x0 + 2) // 2)
+        lo_y, hi_y = min(5, 8 - (y1 - y0 + 2) // 2), max(10, 7 + (y1 - y0 + 2) // 2)
         flat = tuple(int(c * .97) for c in mid) + (255,)
-        for y in range(4, 12):
-            for x in range(4, 12): side.putpixel((x, y), flat)
+        for y in range(lo_y, hi_y + 1):
+            for x in range(lo_x, hi_x + 1): side.putpixel((x, y), flat)
         dark = tuple(int(c * .45) for c in mid) + (255,)
-        for fy, row in enumerate(FACES[S["face"]]):
-            for fx, ch in enumerate(row):
-                if ch == "X": side.putpixel((4 + fx, 4 + fy), dark)
+        for fx, fy in px: side.putpixel((fx + ox, fy + oy), dark)
     return side, end
 
 def v_natural(stone):

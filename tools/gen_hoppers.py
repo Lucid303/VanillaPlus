@@ -25,7 +25,7 @@ def _old_tex_outside(base, r):
 
 def tex_outside(base, r):
     t = vanilla.tex("hopper_outside")
-    return vanilla.metal_tone(t, base) if t is not None else _old_tex_outside(base, r)
+    return vanilla.metal_tone(t, base, absolute=True) if t is not None else _old_tex_outside(base, r)
 
 def _old_tex_inside(base, r):
     im = Image.new("RGBA", (16, 16))
@@ -36,11 +36,11 @@ def _old_tex_inside(base, r):
 
 def tex_inside(base, r):
     t = vanilla.tex("hopper_inside")
-    return vanilla.metal_tone(t, base) if t is not None else _old_tex_inside(base, r)
+    return vanilla.metal_tone(t, base, absolute=True) if t is not None else _old_tex_inside(base, r)
 
 def icon(base):
     t = vanilla.tex("hopper", "item")
-    if t is not None: return vanilla.metal_tone(t, base)
+    if t is not None: return vanilla.metal_tone(t, base, absolute=True)
     return _icon_old(base)
 
 def _icon_old(base):

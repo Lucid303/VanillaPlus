@@ -17,7 +17,7 @@ public class ModBlocks {
     /** Every wood type except oak (vanilla already has an oak ladder). */
     public static final List<String> WOODS = List.of(
             "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
-            "cherry", "pale_oak", "bamboo", "crimson", "warped");
+            "cherry", "pale_oak", "bamboo", "crimson", "warped", "poplar");
 
     public static final Map<String, DeferredBlock<LadderBlock>> LADDERS = new LinkedHashMap<>();
 

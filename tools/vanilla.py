@@ -200,3 +200,19 @@ def iron_tone(tpl, pred=None):
     """Recolour a vanilla (dark) iron item with the light iron-block ramp, so it matches the iron doors and trapdoors."""
     ref = tex("iron_block")
     return tpl if ref is None or tpl is None else gain(ramp_map(tpl, ref, pred), 0.78, pred)
+
+
+def read_asset(path):
+    """Raw bytes of a file inside the Minecraft client jar (build-time only), or None."""
+    if not available(): return None
+    try: return _zip.read(path)
+    except KeyError: return None
+
+def read_json(path):
+    b = read_asset(path)
+    return json.loads(b) if b else None
+
+def tex_full(name, folder="block"):
+    """The whole texture (animated strips keep every frame), RGBA, or None."""
+    b = read_asset(f"assets/minecraft/textures/{folder}/{name}.png")
+    return Image.open(io.BytesIO(b)).convert("RGBA") if b else None

@@ -36,6 +36,9 @@ public class VanillaPlus {
         GeneratedLanterns.init();
         GeneratedPetBeds.init();
         GeneratedHoppers.init();
+        ModExtras.init();
+        GeneratedWorkstations.init();
+        container.registerConfig(ModConfig.Type.LOCAL, ServerConfig.SPEC);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModTabs.TABS.register(modEventBus);
@@ -49,6 +52,12 @@ public class VanillaPlus {
     /** Our barrels and jukeboxes reuse the vanilla block entities, so they must be added as valid blocks. */
     private void addBlockEntityBlocks(BlockEntityTypeAddBlocksEvent event) {
         event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("barrel")), GeneratedWood.BARRELS.stream().map(DeferredBlock::get).toArray(Block[]::new));
+        event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("brushable_block")), ModExtras.SUSPICIOUS_RED_SAND.get(), ModExtras.SUSPICIOUS_SOUL_SAND.get());
+        for (var e : new Object[][]{{"lectern", GeneratedWorkstations.LECTERNS}, {"smoker", GeneratedWorkstations.SMOKERS}, {"campfire", GeneratedWorkstations.CAMPFIRES},
+                {"furnace", GeneratedWorkstations.FURNACES}, {"blast_furnace", GeneratedWorkstations.BLAST_FURNACES}}) {
+            @SuppressWarnings("unchecked") java.util.List<DeferredBlock<Block>> list = (java.util.List<DeferredBlock<Block>>) e[1];
+            event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace((String) e[0])), list.stream().map(DeferredBlock::get).toArray(Block[]::new));
+        }
         event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("hopper")), GeneratedHoppers.ALL.stream().map(DeferredBlock::get).toArray(Block[]::new));
         event.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("jukebox")), GeneratedWood.JUKEBOXES.stream().map(DeferredBlock::get).toArray(Block[]::new));
     }
@@ -56,11 +65,22 @@ public class VanillaPlus {
     /** The multitool, Elytra Chestplate and a few ingredients also show up in the matching vanilla tabs. */
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         for (var it : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.LADDER, net.minecraft.world.item.Items.BARREL,
-                net.minecraft.world.item.Items.JUKEBOX, net.minecraft.world.item.Items.BOOKSHELF}) {
+                net.minecraft.world.item.Items.JUKEBOX, net.minecraft.world.item.Items.BOOKSHELF,
+                net.minecraft.world.item.Items.CRAFTING_TABLE, net.minecraft.world.item.Items.SMITHING_TABLE, net.minecraft.world.item.Items.CARTOGRAPHY_TABLE,
+                net.minecraft.world.item.Items.FLETCHING_TABLE, net.minecraft.world.item.Items.LOOM, net.minecraft.world.item.Items.GRINDSTONE,
+                net.minecraft.world.item.Items.LECTERN, net.minecraft.world.item.Items.COMPOSTER, net.minecraft.world.item.Items.SCAFFOLDING,
+                net.minecraft.world.item.Items.SMOKER, net.minecraft.world.item.Items.CAMPFIRE, net.minecraft.world.item.Items.SOUL_CAMPFIRE}) {
             event.remove(new net.minecraft.world.item.ItemStack(it), net.minecraft.world.item.CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(ModItems.MULTITOOL);
+            ModItems.MULTITOOLS.values().forEach(event::accept);
+        }
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(ModExtras.SUSPICIOUS_RED_SAND);
+            event.accept(ModExtras.SUSPICIOUS_SOUL_SAND);
+        }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(ModExtras.SWEET_BERRY_CAKE);
         }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             ModItems.ELYTRA_CHESTPLATES.values().forEach(event::accept);

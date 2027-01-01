@@ -41,6 +41,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /** Small gameplay tweaks from the wishlist that don't need new blocks or items. */
 public class GameplayEvents {
 
+    /** Optional world setting: no mob (including the Ender Dragon) may grief blocks, without needing cheats. */
+    @SubscribeEvent
+    public void onMobGriefing(net.neoforged.neoforge.event.entity.EntityMobGriefingEvent event) {
+        if (ServerConfig.DISABLE_MOB_GRIEFING.get()) event.setCanGrief(false);
+    }
+
     /** Punching an entity while holding a torch sets it on fire. Armored legs and feet block sweet berry bush damage. */
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -158,7 +164,7 @@ public class GameplayEvents {
     /** Multitool: right-click a log to strip it, or the top of a dirt-type block to flatten it into a path. */
     private boolean handleMultitool(PlayerInteractEvent.RightClickBlock event, Level level, BlockPos pos, BlockState state, Player player) {
         ItemStack held = player.getMainHandItem();
-        if (!held.is(ModItems.MULTITOOL.get())) return false;
+        if (!ModItems.isMultitool(held)) return false;
         Block block = state.getBlock();
         Identifier key = BuiltInRegistries.BLOCK.getKey(block);
         BlockState result = null;

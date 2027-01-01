@@ -73,24 +73,38 @@ public class ModItems {
         elytraChestplate("netherite", ArmorMaterials.NETHERITE);
     }
 
-    /** Pickaxe + axe + shovel + hoe in one: mines all four block types at diamond-tool speed. Right-click strips logs and makes paths. */
-    public static final DeferredItem<Item> MULTITOOL = ITEMS.registerItem("multitool",
-            props -> multitool(props));
-
-    private static Item multitool(Item.Properties props) {
-        // Same lookup vanilla tools use: it works while items register, before tags are bound.
-        HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-        return new Item(props
+    /** Pickaxe + axe + shovel + hoe in one, one per tool tier. Right-click strips logs and makes paths. */
+    public static final Map<String, DeferredItem<Item>> MULTITOOLS = new LinkedHashMap<>();
+    private static void multitool(String tier, net.minecraft.tags.TagKey<Block> incorrect, int durability, float speed) {
+        MULTITOOLS.put(tier, ITEMS.registerItem(tier + "_multitool", props -> {
+            // Same lookup vanilla tools use: it works while items register, before tags are bound.
+            HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+            return new Item(props
                     .component(DataComponents.MAX_STACK_SIZE, 1)
-                    .component(DataComponents.MAX_DAMAGE, 2031)
+                    .component(DataComponents.MAX_DAMAGE, durability)
                     .component(DataComponents.DAMAGE, 0)
                     .component(DataComponents.TOOL, new Tool(List.of(
-                            Tool.Rule.deniesDrops(blocks.getOrThrow(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)),
-                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 8.0F),
-                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_AXE), 8.0F),
-                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 8.0F),
-                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_HOE), 8.0F)),
+                            Tool.Rule.deniesDrops(blocks.getOrThrow(incorrect)),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_AXE), speed),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed),
+                            Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_HOE), speed)),
                             1.0F, 1, true)));
+        }));
+    }
+    static {
+        multitool("wooden", BlockTags.INCORRECT_FOR_WOODEN_TOOL, 59, 2.0F);
+        multitool("stone", BlockTags.INCORRECT_FOR_STONE_TOOL, 131, 4.0F);
+        multitool("copper", BlockTags.INCORRECT_FOR_COPPER_TOOL, 190, 5.0F);
+        multitool("iron", BlockTags.INCORRECT_FOR_IRON_TOOL, 250, 6.0F);
+        multitool("gold", BlockTags.INCORRECT_FOR_GOLD_TOOL, 32, 12.0F);
+        multitool("diamond", BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1561, 8.0F);
+        multitool("netherite", BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2031, 9.0F);
+    }
+    public static DeferredItem<Item> multitoolIcon() { return MULTITOOLS.get("diamond"); }
+    public static boolean isMultitool(net.minecraft.world.item.ItemStack stack) {
+        for (DeferredItem<Item> d : MULTITOOLS.values()) if (stack.is(d.get())) return true;
+        return false;
     }
 
     static {

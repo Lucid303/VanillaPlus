@@ -44,6 +44,8 @@ blocks = set(re.findall(r'(?:add|addBlockOnly|registerBlock)\(\s*"([a-z0-9_]+)"'
 blocks |= {f"{w}_ladder" for w in re.findall(r'"([a-z_]+)"', re.search(r"WOODS = List\.of\((.*?)\);", java, re.S).group(1))}
 items = set(re.findall(r'(?:registerItem|registerSimpleItem|reg|pie)\(\s*"([a-z0-9_]+)"', java))
 items |= {f"{t}_elytra_chestplate" for t in re.findall(r'elytraChestplate\("([a-z]+)"', java)}
+items |= {f"{t}_multitool" for t in re.findall(r'\n\s+multitool\("([a-z]+)"', java)}
+items |= set(re.findall(r'scaffolding\("([a-z0-9_]+)"', java))
 lang = json.load(open(f"{A}/lang/en_us.json"))
 for b in sorted(blocks):
     for what, p in (("blockstate", f"{A}/blockstates/{b}.json"), ("item definition", f"{A}/items/{b}.json"), ("loot table", f"{D}/loot_table/blocks/{b}.json")):

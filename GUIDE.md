@@ -52,8 +52,7 @@ ingredients also appear in the matching vanilla tabs). Almost every block has a 
 Put 16x16 PNGs in `custom_textures/block/` or `custom_textures/item/` with the same name as the generated one (see custom_textures/README.txt).
 
 ## Not done yet
-Copper filter hopper, pet behavior (sleeping/respawn at pet beds, per-animal saddles, a pet crafting block), new structures and biomes,
-/undo, favorite worlds, HUD options, new creatures and plants that need growth logic (flowering lily pads, lichen, prickly pears).
+See "Wishlist status" at the bottom of this file.
 
 ## Added in update 26
 - **Glass panes** for every framed, cut, vertically cut and horizontally cut glass block: 6 of the glass block makes 16 panes.
@@ -111,4 +110,29 @@ Metal textures (gold, iron, copper, netherite) are recoloured with the colour ra
 ## Update 37
 - The vanilla Hopper, Lantern, Soul Lantern and Chain now use the iron-block colours (same as iron doors and trapdoors) and are renamed Iron Hopper, Iron Lantern, Iron Soul Lantern and Iron Chain. The separate mod iron hopper was removed. Gold and netherite bars, chains, lanterns and hoppers use their own block's colours.
 - Dead leaves are the exact vanilla leaf textures (same pixels and transparency) recoloured brown.
+
+## Update 38
+- Multitool redesigned as a double-headed tool and now comes in every tier: Wooden, Stone, Copper, Iron, Golden, Diamond and Netherite (`<tier>_multitool`). Each mines at its tier's speed and level; right-click strips logs / makes paths. Craft shapeless from the tier's pickaxe, axe, shovel and hoe plus one of the tier's material (planks, cobblestone, copper/iron/gold ingot, diamond, netherite ingot).
+
+## Update 39
+- **Efficiency** can now go on swords (faster cobwebs).
+- **Cartographers** (level 3) also sell explorer maps for igloos, shipwrecks, pillager outposts, cold ocean ruins, ruined portals, strongholds, trail ruins, bastions, nether fortresses, end cities and nether fossils.
+- **Sweet Berry Cake**: milk buckets, sweet berries, egg, wheat (same layout as the cake).
+- **Suspicious Red Sand** and **Suspicious Soul Sand**: brushable like suspicious sand (creative tab only; they do not generate in structures yet).
+- **Disable mob griefing**: setting `disableMobGriefing` in the mod's config stops every mob, the Ender Dragon included, from changing blocks.
+
+## Update 40
+- **Wood workstations**: every wood, oak included, has its own Crafting Table, Smithing Table, Cartography Table, Fletching Table, Loom, Grindstone, Lectern, Composter, Scaffolding, Smoker, Campfire and Soul Campfire. Each is the vanilla block recoloured with that wood's planks colours (campfires use the wood's log colours) and works the same. Recipes use that wood's planks (or slabs/logs/bookshelf for the lectern, composter, smoker and campfires).
+- **Stone furnaces**: every stone type (marble, limestone, granite, diorite, andesite, deepslate, tuff, blackstone, calcite, smooth basalt, end stone, netherrack, nether brick, red nether brick, purpur) has a Furnace (8 cobbled blocks) and Blast Furnace (5 iron ingots, the furnace, 3 polished blocks). They are in the Wood & Plants tab for now.
+
+- The vanilla versions of these blocks are hidden from the creative tabs and their crafting recipes now make the oak versions.
+
+## Wishlist status
+**Done:** copper bulb recipes; cactus items; torch ignites; clock/compass HUD with colour/opacity; mobs always drop their gear; husk sand; turtle and armadillo armor; wolf armor in every tier; silent wool; librarian chiseled bookshelves; more wandering trader trades; cartographer maps; metal doors/trapdoors/bars/chains/lanterns/ladders/cut blocks; iron rust; framed/cut/vertical/horizontal glass and glass trapdoors; dead leaves; flowering lily pad; cattail; bark; multitool (all tiers); wither bones, withered bone meal and wither bone block; anvil repair; prickly pear; lichen; hoppers (iron 1x, gold 2x, netherite 4x); dispenser axes; villagers follow emeralds; /undo and /redo; sweet berry bush armor; trim copy recipe; gold trim; sweet berry pie and cake; elytra chestplates; quicksand and deep mud; marble and limestone; charred wood; terracotta shapes; nether brick shapes; all stone variants and natural layers; invisible item frames; saw table; wet packed mud; efficiency on swords; disable mob griefing; suspicious red and soul sand (blocks only).
+
+**Partly done:** wood sets (ladder, bookshelf, barrel, jukebox, crafting/smithing/cartography/fletching table, loom, grindstone, lectern, composter, scaffolding, smoker and both campfires for every wood; still missing chiseled bookshelf, torches, redstone parts, chests, rails, beehive, bed, banner, tools, bow, crossbow, fishing rod, item frame, tripwire hook); pet beds (placeable, but do not set respawn); glass panes (normal placement only, no edge placement); copper hopper (no filter yet).
+
+**Not done:** banner changes (no limit, hanging, horizontal, map size, new patterns); fletching table and bow upgrades; netherite upgrades for tridents/shears/shields/rods; quiver; shulker projectile changes; canvas block; fences with leads on top of vanilla; carpets on stairs; troughs; pots, bowls, bottles and dyeable pots; multi-colour candles and soul candles; wall lanterns and held-light; lit/unlit torches; hammock and sleeping bags; bouncy balls; collars, per-animal saddles, pet crafting block and pet armor rules; glaze patterns; beekeeper villager; trims on tools/elytra/pet armor and glowing trims; HUD for bees and shulker hover; favorite worlds; spyglass zoom; shears stopping growth; coral growth; leaf bushes in pots; extra vines; vertical slabs; 2x2 trees; pedestals and armor stand upgrades; stone armor stands; hanging signs at any angle; all structures, biomes and villages; illusioners in raids; sleeping animals.
+
+**Skipped on your request:** connected textures, new creatures, idle animations, waterfall mist, varied flowers.
 

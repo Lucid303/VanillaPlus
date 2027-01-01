@@ -131,29 +131,23 @@ wj(f"{MC}/loot_table/entities/wither_skeleton.json", {"type": "minecraft:entity"
           "unenchanted_chance": 0.025, "enchanted_chance": {"type": "minecraft:linear", "base": 0.035, "per_level_above_first": 0.01}}]},
      "entries": [{"type": "minecraft:item", "name": "minecraft:wither_skeleton_skull"}]}]})
 
-# ---------- multitool ----------
-im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-HANDLE, HANDLE_D = h("7a5430"), h("4d3320")
-D1, D2, D3 = h("4fe0d6"), h("2aa8a0"), h("167a74")
-for k in range(10):                          # handle, bottom-left to upper-right
-    im.putpixel((2 + k, 13 - k), HANDLE); im.putpixel((3 + k, 13 - k), HANDLE_D)
-for (x, y) in ((9, 4), (10, 3), (11, 2), (12, 2), (13, 3), (14, 4), (14, 5), (13, 4), (12, 3), (10, 4), (11, 3)):   # pick head
-    im.putpixel((x, y), D1 if y < 4 else D2)
-for (x, y) in ((11, 5), (12, 5), (12, 6), (13, 6), (13, 7), (12, 7), (11, 6)):                                      # axe blade
-    im.putpixel((x, y), D2 if y < 6 else D3)
-for (x, y) in ((9, 6), (9, 7), (8, 7), (8, 8), (9, 8)):                                                              # shovel tip
-    im.putpixel((x, y), D3)
-_pk, _ax = vanilla.tex("diamond_pickaxe", "item"), vanilla.tex("diamond_axe", "item")
-if _pk is not None and _ax is not None:   # a pickaxe with an axe blade added inside the head
-    im = _pk.copy()
-    for y in range(16):
-        for x in range(16):
-            q = _ax.getpixel((x, y))
-            if im.getpixel((x, y))[3] == 0 and q[3] > 0 and q[1] > q[0] + 25 and q[2] > q[0] + 15: im.putpixel((x, y), q)
-im.save(f"{TEX_I}/multitool.png"); flat_item("multitool", "Multitool")
-R("multitool_crafting", {"type": "minecraft:crafting_shapeless", "category": "equipment",
-    "ingredients": ["minecraft:diamond_pickaxe", "minecraft:diamond_axe", "minecraft:diamond_shovel", "minecraft:diamond_hoe", "minecraft:netherite_ingot"],
-    "result": {"id": N("multitool"), "count": 1}})
+# ---------- multitool (one per tool tier) ----------
+import multitool_icon
+_MT = {"wooden": ("Wooden", "#minecraft:planks"), "stone": ("Stone", "#minecraft:stone_crafting_materials"),
+       "copper": ("Copper", "minecraft:copper_ingot"), "iron": ("Iron", "minecraft:iron_ingot"),
+       "gold": ("Golden", "minecraft:gold_ingot"), "diamond": ("Diamond", "minecraft:diamond"),
+       "netherite": ("Netherite", "minecraft:netherite_ingot")}
+for _t, (_title, _mat) in _MT.items():
+    im = multitool_icon.icon(_t)
+    if im is None:   # no vanilla jar available: plain fallback
+        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for k in range(10): im.putpixel((2 + k, 13 - k), h("7a5430")); im.putpixel((3 + k, 13 - k), h("4d3320"))
+        for (x, y) in ((8, 3), (9, 2), (10, 2), (11, 3), (12, 4), (9, 4), (10, 4), (11, 4)): im.putpixel((x, y), h("8a8a8a"))
+    im.save(f"{TEX_I}/{_t}_multitool.png"); flat_item(f"{_t}_multitool", f"{_title} Multitool")
+    _g = "golden" if _t == "gold" else _t
+    R(f"{_t}_multitool_crafting", {"type": "minecraft:crafting_shapeless", "category": "equipment",
+        "ingredients": [f"minecraft:{_g}_pickaxe", f"minecraft:{_g}_axe", f"minecraft:{_g}_shovel", f"minecraft:{_g}_hoe", _mat],
+        "result": {"id": N(f"{_t}_multitool"), "count": 1}})
 
 # ---------- bark ----------
 r = rnd("bark"); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))

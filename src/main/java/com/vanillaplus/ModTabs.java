@@ -41,6 +41,7 @@ public final class ModTabs {
                         output.accept(ModItems.PRICKLY_PEAR);
                         ModItems.PIES.values().forEach(output::accept);
                         GeneratedPetBeds.ALL.forEach(output::accept);
+                        GeneratedWorkstations.ALL.forEach(output::accept);
                     })
                     .build());
 
@@ -48,7 +49,7 @@ public final class ModTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> METAL = TABS.register("metal", () ->
             CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.vanillaplus.metal"))
-                    .icon(() -> new ItemStack(ModItems.MULTITOOL.get()))
+                    .icon(() -> new ItemStack(ModItems.multitoolIcon().get()))
                     .displayItems((parameters, output) -> {
                         GeneratedMetal.ALL_BUILDING.forEach(output::accept);
                         GeneratedMetal.ALL_FUNCTIONAL.forEach(output::accept);
@@ -57,7 +58,7 @@ public final class ModTabs {
                         GeneratedLanterns.ALL.forEach(output::accept);
                         GeneratedHoppers.ALL.forEach(output::accept);
                         output.accept(ModBlocks.WITHER_BONE_BLOCK);
-                        output.accept(ModItems.MULTITOOL);
+                        ModItems.MULTITOOLS.values().forEach(output::accept);
                         ModItems.ELYTRA_CHESTPLATES.values().forEach(output::accept);
                         output.accept(ModItems.RAVAGER_TUSK);
                         output.accept(ModItems.WITHER_BONE);
